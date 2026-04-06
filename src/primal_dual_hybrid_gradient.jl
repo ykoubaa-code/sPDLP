@@ -861,6 +861,10 @@ function optimize(
 
   iteration_stats = IterationStats[]
   start_time = time()
+  force_print_next_iteration = false
+  force_evaluate_next_iteration = false
+  print_after_restart_label = false
+  restart_point_stats = nothing
   # Basic algorithm refers to the primal and dual steps, and excludes restart
   # schemes and termination evaluation.
   time_spent_doing_basic_algorithm = 0.0
@@ -889,7 +893,7 @@ function optimize(
     # Evaluate the iteration stats at frequency
     # termination_evaluation_frequency, when the iteration_limit is reached,
     # or if a numerical error occurs at the previous iteration.
-    if mod(iteration - 1, termination_evaluation_frequency) == 0 ||
+    if force_evaluate_next_iteration || mod(iteration - 1, termination_evaluation_frequency) == 0 ||
        iteration == iteration_limit + 1 ||
        iteration <= 10 ||
        solver_state.numerical_error
@@ -925,6 +929,7 @@ function optimize(
         solver_state.primal_weight,
         POINT_TYPE_AVERAGE_ITERATE,
       )
+      force_evaluate_next_iteration = false
       method_specific_stats = current_iteration_stats.method_specific_stats
       method_specific_stats["time_spent_doing_basic_algorithm"] =
         time_spent_doing_basic_algorithm
@@ -960,13 +965,18 @@ function optimize(
       end
 
       # Print table.
-      if print_to_screen_this_iteration(
+      if force_print_next_iteration || print_to_screen_this_iteration(
         termination_reason,
         iteration,
         params.verbosity,
         termination_evaluation_frequency,
       )
+        if print_after_restart_label 
+          println("\n===== AFTER RESTART =====")
+          print_after_restart_label = false
+        end
         display_iteration_stats(current_iteration_stats, params.verbosity)
+        force_print_next_iteration = false
       end
 
       if termination_reason != false
@@ -992,19 +1002,61 @@ function optimize(
         )
       end
 
+      previous_primal_solution =
+        solver_state.current_primal_solution - solver_state.delta_primal
+      previous_dual_solution =
+        solver_state.current_dual_solution - solver_state.delta_dual
+
       current_iteration_stats.restart_used = run_restart_scheme(
-        problem,
+        scaled_problem,
+        qp_cache,
+        termination_criteria,
         solver_state.solution_weighted_avg,
         solver_state.current_primal_solution,
         solver_state.current_dual_solution,
+        previous_primal_solution,
+        previous_dual_solution,
         last_restart_info,
         iteration - 1,
         primal_norm_params,
         dual_norm_params,
+        solver_state.step_size,
         solver_state.primal_weight,
         params.verbosity,
         params.restart_params,
       )
+
+      if current_iteration_stats.restart_used != RESTART_CHOICE_NO_RESTART
+      
+        # 1️ BEFORE RESTART (unchanged)
+        println("\n===== BEFORE RESTART =====")
+        display_iteration_stats(current_iteration_stats, params.verbosity)
+      
+        # 2 RESTART POINT (NEW)
+        restart_point_stats = evaluate_unscaled_iteration_stats(
+          scaled_problem,
+          qp_cache,
+          params.termination_criteria,
+          false,
+          solver_state.current_primal_solution,
+          solver_state.current_dual_solution,
+          iteration,
+          time() - start_time,
+          solver_state.cumulative_kkt_passes,
+          termination_criteria.eps_optimal_absolute,
+          termination_criteria.eps_optimal_relative,
+          solver_state.step_size,
+          solver_state.primal_weight,
+          POINT_TYPE_CURRENT_ITERATE,
+        )
+      
+        println("\n===== RESTART POINT =====")
+        display_iteration_stats(restart_point_stats, params.verbosity)
+            
+        force_print_next_iteration = true
+        force_evaluate_next_iteration = true
+        print_after_restart_label = true
+      end
 
       if current_iteration_stats.restart_used != RESTART_CHOICE_NO_RESTART
         solver_state.primal_weight = compute_new_primal_weight(
@@ -1014,11 +1066,11 @@ function optimize(
           params.verbosity,
         )
         solver_state.ratio_step_sizes = 1.0
-      end
-      if current_iteration_stats.restart_used ==
-         RESTART_CHOICE_RESTART_TO_AVERAGE
+      #end
+      #if current_iteration_stats.restart_used ==
+      #   RESTART_CHOICE_RESTART_TO_AVERAGE
         solver_state.current_dual_product =
-          problem.constraint_matrix' * solver_state.current_dual_solution
+        problem.constraint_matrix' * solver_state.current_dual_solution
       end
     end
 

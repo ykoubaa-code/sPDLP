@@ -311,7 +311,7 @@ function parse_command_line()
     "--restart_scheme"
     help =
       "Supported steps: {no_restart, fixed_frequency, " *
-      "adaptive_normalized, adaptive_localized, adaptive_distance}. " *
+      "adaptive_normalized, adaptive_localized, adaptive_distance, stochastic_restart}. " *
       "See FirstOrderLp.RestartScheme enum for detailed documentation."
     arg_type = String
     default = "adaptive_normalized"
@@ -470,6 +470,65 @@ function parse_command_line()
       "a + interpolation_coefficient * (b - a)."
     arg_type = Float64
     default = 1.0
+        
+    "--stochastic_restart_threshold"
+    help =
+      "Threshold for the stochastic restart merit function. If the merit is " *
+      "above this threshold, the high restart probability is used; otherwise " *
+      "the low restart probability is used."
+    arg_type = Float64
+    default = 1.0
+
+    "--stochastic_restart_probability_high"
+    help =
+      "Restart probability used when the stochastic restart merit is above " *
+      "the threshold."
+    arg_type = Float64
+    default = 1e-3
+
+    "--stochastic_restart_probability_low"
+    help =
+      "Restart probability used when the stochastic restart merit is below " *
+      "or equal to the threshold."
+    arg_type = Float64
+    default = 0.0
+
+    "--stochastic_restart_action"
+    help =
+      "Action taken when a stochastic restart is triggered. Supported " *
+      "options: {reset_momentum, uniform_primal_bounds, damped_uniform_primal_bounds}."
+    arg_type = String
+    default = "damped_uniform_primal_bounds"
+
+    
+    "--stochastic_restart_primal_residual_rel_tol"
+    help =
+      "Relative tolerance used by damped stochastic restart. The primal " *
+      "residual norm after restart must be at most (1 + rel_tol) times the " *
+      "current primal residual norm, up to the absolute tolerance."
+    arg_type = Float64
+    default = 0.9
+
+    "--stochastic_restart_primal_residual_abs_tol"
+    help =
+      "Absolute tolerance used by damped stochastic restart."
+    arg_type = Float64
+    default = 1e-6
+
+    "--stochastic_restart_linesearch_gamma"
+    help =
+      "Multiplicative shrinkage factor gamma used in the damped stochastic " *
+      "restart line search. Must satisfy 0 < gamma < 1."
+    arg_type = Float64
+    default = 0.7
+
+    "--stochastic_restart_linesearch_alpha_min"
+    help =
+      "Minimum alpha allowed in the damped stochastic restart line search. " *
+      "If alpha falls below this value, the damped restart is abandoned and " *
+      "the method falls back to restarting from the average point."
+    arg_type = Float64
+    default = 1e-4
 
   end
 
@@ -485,6 +544,8 @@ function string_to_restart_scheme(restart_scheme::String)
     return FirstOrderLp.ADAPTIVE_DISTANCE
   elseif restart_scheme == "adaptive_localized"
     return FirstOrderLp.ADAPTIVE_LOCALIZED
+  elseif restart_scheme == "stochastic_restart"
+    return FirstOrderLp.STOCHASTIC_RESTART
   elseif restart_scheme == "fixed_frequency"
     return FirstOrderLp.FIXED_FREQUENCY
   else
@@ -506,6 +567,18 @@ function string_to_restart_to_current_metric(restart_to_current_metric::String)
   end
 end
 
+function string_to_stochastic_restart_action(action::String)
+  if action == "reset_momentum"
+    return FirstOrderLp.STOCHASTIC_RESET_MOMENTUM
+  elseif action == "uniform_primal_bounds"
+    return FirstOrderLp.STOCHASTIC_UNIFORM_PRIMAL_BOUNDS
+  elseif action == "damped_uniform_primal_bounds"
+    return FirstOrderLp.STOCHASTIC_DAMPED_UNIFORM_PRIMAL_BOUNDS
+  else
+    error("Unknown stochastic restart action $(action)")
+  end
+end
+
 
 function main()
   parsed_args = parse_command_line()
@@ -522,6 +595,16 @@ function main()
       parsed_args["necessary_reduction_for_restart"],
       parsed_args["primal_weight_update_smoothing"],
       parsed_args["use_approximate_localized_duality_gap"],
+      parsed_args["stochastic_restart_threshold"],
+      parsed_args["stochastic_restart_probability_high"],
+      parsed_args["stochastic_restart_probability_low"],
+      string_to_stochastic_restart_action(
+        parsed_args["stochastic_restart_action"],
+      ),
+      parsed_args["stochastic_restart_primal_residual_rel_tol"],
+      parsed_args["stochastic_restart_primal_residual_abs_tol"],
+      parsed_args["stochastic_restart_linesearch_gamma"],
+      parsed_args["stochastic_restart_linesearch_alpha_min"],
     )
 
     pock_chambolle_alpha = nothing
