@@ -50,6 +50,8 @@ struct SaddlePointOutput
   is defined by algorithm parameters.
   """
   iteration_stats::Vector{IterationStats}
+
+  performance_profile_stats::PerformanceProfileStats
 end
 
 function unscaled_saddle_point_output(
@@ -59,6 +61,7 @@ function unscaled_saddle_point_output(
   termination_reason::TerminationReason,
   iterations_completed::Int64,
   iteration_stats::Vector{IterationStats},
+  performance_profile_stats::PerformanceProfileStats,
 )
 
   # Unscale iterates.
@@ -71,8 +74,9 @@ function unscaled_saddle_point_output(
     original_dual_solution,
     termination_reason,
     termination_reason_to_string(termination_reason),
-    iterations_completed,
+    Int32(iterations_completed),
     iteration_stats,
+    performance_profile_stats,
   )
 end
 
@@ -194,6 +198,22 @@ mutable struct RestartInfo
   a restart.
   """
   gap_reduction_ratio_last_trial::Float64
+
+  """
+  Best primal point seen so far.
+  """
+  best_primal_solution::Vector{Float64}
+  
+  """
+  Best dual point seen so far.
+  """
+  best_dual_solution::Vector{Float64}
+
+  """
+  Best score seen so far. Smaller is better.
+  """
+  best_score::Float64
+
 end
 
 function create_last_restart_info(
@@ -209,6 +229,9 @@ function create_last_restart_info(
     0.0,
     0.0,
     1.0,
+   copy(primal_solution),
+   copy(dual_solution),
+   Inf,
   )
 end
 
@@ -462,24 +485,19 @@ mutable struct RestartParameters
   """
   stochastic_restart_linesearch_alpha_min::Float64
 
+  """
+  If the distance to the best-so-far point is below this threshold, use the
+  low restart probability.
+  """
+  stochastic_restart_best_point_distance_threshold::Float64
+
+  """
+  If true, use the average iterate for the best-point score/distance logic.
+  If false, use the current iterate.
+  """
+  stochastic_restart_use_best_point_gate::Bool
 end
 
-"""
-Computes a cheap merit function for stochastic restart based on iterate changes.
-This quantity is inexpensive to evaluate and does not require knowing the
-optimizer or computing the objective value.
-"""
-
-
-function compute_restart_merit(
-  current_primal_solution::AbstractVector{Float64},
-  previous_primal_solution::AbstractVector{Float64},
-  current_dual_solution::AbstractVector{Float64},
-  previous_dual_solution::AbstractVector{Float64},
-)
-  return norm(current_primal_solution - previous_primal_solution) +
-        norm(current_dual_solution - previous_dual_solution)
-end
 
 
 
@@ -500,6 +518,8 @@ function construct_restart_parameters(
   stochastic_restart_primal_residual_abs_tol::Float64,
   stochastic_restart_linesearch_gamma::Float64,
   stochastic_restart_linesearch_alpha_min::Float64,
+  stochastic_restart_best_point_distance_threshold::Float64,
+  stochastic_restart_use_best_point_gate::Bool,
 )
   @assert restart_frequency_if_fixed > 1
   @assert 0.0 < artificial_restart_threshold <= 1.0
@@ -516,6 +536,8 @@ function construct_restart_parameters(
   @assert stochastic_restart_primal_residual_abs_tol >= 0.0
   @assert 0.0 < stochastic_restart_linesearch_gamma < 1.0
   @assert 0.0 < stochastic_restart_linesearch_alpha_min <= 1.0
+  @assert stochastic_restart_best_point_distance_threshold >= 0.0
+  
 
   return RestartParameters(
     restart_scheme,
@@ -534,7 +556,132 @@ function construct_restart_parameters(
     stochastic_restart_primal_residual_abs_tol,
     stochastic_restart_linesearch_gamma,
     stochastic_restart_linesearch_alpha_min,
+    stochastic_restart_best_point_distance_threshold, 
+    stochastic_restart_use_best_point_gate,
   )
+end
+
+
+
+function update_performance_profile_stats!(
+  perf_stats::PerformanceProfileStats,
+  iteration_stats::IterationStats,
+)
+  if isempty(iteration_stats.convergence_information)
+    return
+  end
+  
+  ci = iteration_stats.convergence_information[1]
+  gap = ci.relative_optimality_gap
+  iter = iteration_stats.iteration_number
+  t = iteration_stats.cumulative_time_sec
+
+    if iter == 0
+    return
+  end
+
+  for i in eachindex(perf_stats.gap_targets)
+      target = perf_stats.gap_targets[i]
+      if perf_stats.first_iteration_to_target[i] == -1 &&
+        ci.relative_l2_primal_residual <= target &&
+        ci.relative_l2_dual_residual <= target &&
+        ci.relative_optimality_gap <= target
+        
+        perf_stats.first_iteration_to_target[i] = iter
+        perf_stats.first_time_to_target[i] = t
+        Printf.@printf("Target %.2e reached at iteration %d and time %.2e \n", 
+        target, iter, t)
+      end
+  end
+end
+
+
+function restart_score(
+  scaled_problem::ScaledQpProblem,
+  qp_cache,
+  termination_criteria,
+  primal_solution::AbstractVector{Float64},
+  dual_solution::AbstractVector{Float64},
+  step_size::Float64,
+  primal_weight::Float64,
+)
+  stats = evaluate_unscaled_iteration_stats(
+    scaled_problem,
+    qp_cache,
+    termination_criteria,
+    true,
+    primal_solution,
+    dual_solution,
+    1,
+    0.0,
+    0.0,
+    termination_criteria.eps_optimal_absolute,
+    termination_criteria.eps_optimal_relative,
+    step_size,
+    primal_weight,
+    POINT_TYPE_CURRENT_ITERATE,
+  )
+
+  ci = stats.convergence_information[1]
+  return ci.relative_l2_primal_residual +
+         ci.relative_l2_dual_residual +
+         ci.relative_optimality_gap
+end
+
+
+function update_best_restart_point!(
+  last_restart_info::RestartInfo,
+  current_primal_solution::AbstractVector{Float64},
+  current_dual_solution::AbstractVector{Float64},
+  current_score::Float64,
+  verbosity::Int64,
+)
+
+  if current_score < last_restart_info.best_score 
+    last_restart_info.best_score = current_score
+    last_restart_info.best_primal_solution .= current_primal_solution
+    last_restart_info.best_dual_solution .= current_dual_solution
+    if verbosity >= 4
+      Printf.@printf(
+        "  Best primal and dual solution updated with a score =  %.2e\n",
+        current_score,
+      )
+    end
+  end
+end
+
+function distance_to_best_restart_point(
+  current_primal_solution::AbstractVector{Float64},
+  current_dual_solution::AbstractVector{Float64},
+  last_restart_info::RestartInfo,
+  primal_norm_params::AbstractVector{Float64},
+  dual_norm_params::AbstractVector{Float64},
+)
+  return sqrt(
+    weighted_norm(
+      current_primal_solution - last_restart_info.best_primal_solution,
+      primal_norm_params,
+    )^2 +
+    weighted_norm(
+      current_dual_solution - last_restart_info.best_dual_solution,
+      dual_norm_params,
+    )^2,
+  )
+end
+
+"""
+Computes a cheap merit function for stochastic restart based on iterate changes.
+This quantity is inexpensive to evaluate and does not require knowing the
+optimizer or computing the objective value.
+"""
+function compute_restart_merit(
+  current_primal_solution::AbstractVector{Float64},
+  previous_primal_solution::AbstractVector{Float64},
+  current_dual_solution::AbstractVector{Float64},
+  previous_dual_solution::AbstractVector{Float64},
+)
+  return norm(current_primal_solution - previous_primal_solution) +
+        norm(current_dual_solution - previous_dual_solution)
 end
 
 """
@@ -929,7 +1076,7 @@ end
 Decides whether to trigger a stochastic restart based on a thresholded merit
 function. If the merit is above the threshold, use the high restart
 probability; otherwise use the low restart probability.
-"""
+
 
 function should_do_stochastic_restart(
   merit_value::Float64,
@@ -942,7 +1089,33 @@ function should_do_stochastic_restart(
 
   return rand() <= restart_probability
 end
+ 
 
+***** New Function ***** 
+
+"""
+function should_do_stochastic_restart(
+  merit_value::Float64,
+  distance_to_best::Float64,
+  restart_params::RestartParameters,
+  verbosity::Int64,
+)
+  if distance_to_best <= restart_params.stochastic_restart_best_point_distance_threshold
+    restart_probability = restart_params.stochastic_restart_probability_low 
+    if verbosity >= 4
+      Printf.@printf(
+        "  Stochastic restart probability decreased to %.2e\n",
+        restart_probability,
+      )
+    end
+  else 
+    restart_probability = merit_value >restart_params.stochastic_restart_threshold ?
+    restart_params.stochastic_restart_probability_high : 
+    restart_params.stochastic_restart_probability_low
+  end
+  
+  return rand() <= restart_probability
+end
 
 """
   run_restart_scheme(problem, solution_weighted_avg, current_primal_solution,
@@ -1017,6 +1190,24 @@ function run_restart_scheme(
   do_restart = false
 
   if restart_params.restart_scheme == STOCHASTIC_RESTART
+    current_score = restart_score(
+      scaled_problem,
+      qp_cache,
+      termination_criteria,
+      current_primal_solution,
+      current_dual_solution,
+      step_size,
+      primal_weight,
+    )
+    
+    update_best_restart_point!(
+      last_restart_info,
+      current_primal_solution,
+      current_dual_solution,
+      current_score,
+      verbosity, 
+    )
+
     merit_value = compute_restart_merit(
       current_primal_solution,
       previous_primal_solution,
@@ -1024,7 +1215,21 @@ function run_restart_scheme(
       previous_dual_solution,
     )
 
-    do_restart = should_do_stochastic_restart(merit_value, restart_params)
+    distance_to_best = distance_to_best_restart_point(
+      current_primal_solution,
+      current_dual_solution,
+      last_restart_info,
+      primal_norm_params,
+      dual_norm_params,
+    )
+
+    do_restart = should_do_stochastic_restart(
+      merit_value, 
+      distance_to_best, 
+      restart_params,
+      verbosity,
+    )
+
     if !do_restart
       return RESTART_CHOICE_NO_RESTART
     end
@@ -1105,9 +1310,11 @@ function run_restart_scheme(
       if !accepted_restart
         # Fall back to restart-to-average / mild restart if the line search
         # failed to find an acceptable perturbation.
+        #current_primal_solution .= last_restart_info.best_primal_solution
+        #current_dual_solution .= last_restart_info.best_dual_solution
         current_primal_solution .= avg_primal_solution
         current_dual_solution .= avg_dual_solution
-
+        
         reset_solution_weighted_average(solution_weighted_avg)
 
         update_last_restart_info(

@@ -12,6 +12,8 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+using JSON3
+
 """
 Parameters of the Malitsky and Pock lineseach algorithm
 (https://arxiv.org/pdf/1608.08883.pdf).
@@ -860,6 +862,7 @@ function optimize(
     params.restart_params.primal_weight_update_smoothing
 
   iteration_stats = IterationStats[]
+  performance_profile_stats = initialize_performance_profile_stats()
   start_time = time()
   force_print_next_iteration = false
   force_evaluate_next_iteration = false
@@ -929,6 +932,11 @@ function optimize(
         solver_state.primal_weight,
         POINT_TYPE_AVERAGE_ITERATE,
       )
+
+      update_performance_profile_stats!(
+        performance_profile_stats,
+        current_iteration_stats,
+      )
       force_evaluate_next_iteration = false
       method_specific_stats = current_iteration_stats.method_specific_stats
       method_specific_stats["time_spent_doing_basic_algorithm"] =
@@ -992,6 +1000,29 @@ function optimize(
           termination_reason,
           current_iteration_stats,
         )
+
+        if params.verbosity >= 2
+          println("Performance profile stats:")
+          println("  gap targets = ", performance_profile_stats.gap_targets)
+          println("  first iteration to target = ", performance_profile_stats.first_iteration_to_target)
+          println("  first time to target = ", performance_profile_stats.first_time_to_target)
+        end
+        solve_log = SolveLog(
+          "qp_instance",                     # or problem name if available
+          "",                                # command line (optional)
+          termination_reason,
+          termination_reason_to_string(termination_reason),
+          Int32(iteration - 1),
+          time() - start_time,
+          current_iteration_stats,
+          POINT_TYPE_AVERAGE_ITERATE,
+          iteration_stats,
+          performance_profile_stats,
+        )
+
+        open("performance_profile.json", "w") do io
+          JSON3.write(io, solve_log, allow_inf=true)
+        end
         return unscaled_saddle_point_output(
           scaled_problem,
           avg_primal_solution,
@@ -999,6 +1030,7 @@ function optimize(
           termination_reason,
           iteration - 1,
           iteration_stats,
+          performance_profile_stats,
         )
       end
 

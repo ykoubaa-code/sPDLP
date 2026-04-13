@@ -507,7 +507,7 @@ function parse_command_line()
       "residual norm after restart must be at most (1 + rel_tol) times the " *
       "current primal residual norm, up to the absolute tolerance."
     arg_type = Float64
-    default = 0.9
+    default = 1.5
 
     "--stochastic_restart_primal_residual_abs_tol"
     help =
@@ -528,8 +528,21 @@ function parse_command_line()
       "If alpha falls below this value, the damped restart is abandoned and " *
       "the method falls back to restarting from the average point."
     arg_type = Float64
-    default = 1e-4
+    default = 1e-6
 
+    "--stochastic_restart_best_point_distance_threshold"
+    help =
+    " If the distance to the best-so-far point is below this threshold, use the" *
+    " low restart probability."
+    arg_type = Float64 
+    default = 1e-2
+
+    "--stochastic_restart_use_best_point_gate"
+    help = 
+    " If true, use the average iterate for the best-point score/distance logic." *
+    "If false, use the current iterate." 
+    arg_type = Bool
+    default = false
   end
 
   return ArgParse.parse_args(arg_parse)
@@ -605,6 +618,8 @@ function main()
       parsed_args["stochastic_restart_primal_residual_abs_tol"],
       parsed_args["stochastic_restart_linesearch_gamma"],
       parsed_args["stochastic_restart_linesearch_alpha_min"],
+      parsed_args["stochastic_restart_best_point_distance_threshold"],
+      parsed_args["stochastic_restart_use_best_point_gate"],
     )
 
     pock_chambolle_alpha = nothing

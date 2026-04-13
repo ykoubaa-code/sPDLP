@@ -346,6 +346,44 @@ precise criteria used to check termination.
   TERMINATION_REASON_OTHER
 end
 
+
+mutable struct PerformanceProfileStats
+  """
+  Gap targets used for benchmarking, e.g. [1e-2, 1e-4, 1e-6].
+  """
+  gap_targets::Vector{Float64}
+
+  """
+  First iteration at which each target was reached.
+  Uses -1 if the target was never reached.
+  """
+  first_iteration_to_target::Vector{Int64}
+
+  """
+  First wall-clock time (in seconds) at which each target was reached.
+  Uses -1.0 if the target was never reached.
+  """
+  first_time_to_target::Vector{Float64}
+end
+
+function PerformanceProfileStats()
+  return PerformanceProfileStats(
+    Float64[],
+    Int64[],
+    Float64[],
+  )
+end
+
+function initialize_performance_profile_stats(
+  targets::Vector{Float64} = [1e-1, 1e-2, 1e-3, 1e-4]
+)
+  return PerformanceProfileStats(
+    targets,
+    fill(Int64(-1), length(targets)),
+    fill(Inf, length(targets)),
+  )
+end
+
 mutable struct SolveLog
   """
   The name of the optimization problem.
@@ -403,6 +441,10 @@ mutable struct SolveLog
   information may not be available for third-party solvers.
   """
   iteration_stats::Vector{IterationStats}
+  """
+    Data used later to build performance profiles across many instances.
+  """
+  performance_profile_stats::PerformanceProfileStats
 end
 
 function SolveLog()
@@ -416,6 +458,7 @@ function SolveLog()
     IterationStats(),
     POINT_TYPE_UNSPECIFIED,
     IterationStats[],
+    PerformanceProfileStats(),
   )
 end
 
@@ -423,4 +466,5 @@ end
 StructTypes.StructType(::Type{ConvergenceInformation}) = StructTypes.Mutable()
 StructTypes.StructType(::Type{InfeasibilityInformation}) = StructTypes.Mutable()
 StructTypes.StructType(::Type{IterationStats}) = StructTypes.Mutable()
+StructTypes.StructType(::Type{PerformanceProfileStats}) = StructTypes.Mutable()
 StructTypes.StructType(::Type{SolveLog}) = StructTypes.Mutable()

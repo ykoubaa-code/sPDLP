@@ -99,8 +99,8 @@ end
 
 function construct_termination_criteria(;
   optimality_norm = L2,
-  eps_optimal_absolute = 1.0e-6,
-  eps_optimal_relative = 1.0e-6,
+  eps_optimal_absolute = 1.0e-4,
+  eps_optimal_relative = 1.0e-4,
   eps_primal_infeasible = 1.0e-8,
   eps_dual_infeasible = 1.0e-8,
   time_sec_limit = Inf,
