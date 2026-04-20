@@ -1100,23 +1100,25 @@ function should_do_stochastic_restart(
   restart_params::RestartParameters,
   verbosity::Int64,
 )
-  if distance_to_best <= restart_params.stochastic_restart_best_point_distance_threshold
-    restart_probability = restart_params.stochastic_restart_probability_low 
+  restart_probability =
+    merit_value > restart_params.stochastic_restart_threshold ?
+    restart_params.stochastic_restart_probability_high :
+    restart_params.stochastic_restart_probability_low
+
+  if restart_params.stochastic_restart_use_best_point_gate &&
+   distance_to_best <= restart_params.stochastic_restart_best_point_distance_threshold
+    
+    restart_probability = restart_params.stochastic_restart_probability_low
     if verbosity >= 4
       Printf.@printf(
         "  Stochastic restart probability decreased to %.2e\n",
         restart_probability,
       )
     end
-  else 
-    restart_probability = merit_value >restart_params.stochastic_restart_threshold ?
-    restart_params.stochastic_restart_probability_high : 
-    restart_params.stochastic_restart_probability_low
   end
-  
+
   return rand() <= restart_probability
 end
-
 """
   run_restart_scheme(problem, solution_weighted_avg, current_primal_solution,
     current_dual_solution, last_restart_quality, verbosity, restart_params)
@@ -1190,6 +1192,7 @@ function run_restart_scheme(
   do_restart = false
 
   if restart_params.restart_scheme == STOCHASTIC_RESTART
+
     current_score = restart_score(
       scaled_problem,
       qp_cache,

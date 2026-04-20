@@ -542,7 +542,7 @@ function parse_command_line()
     " If true, use the average iterate for the best-point score/distance logic." *
     "If false, use the current iterate." 
     arg_type = Bool
-    default = false
+    default = true
   end
 
   return ArgParse.parse_args(arg_parse)
