@@ -1,3 +1,6 @@
  output/
 *.mps
 */*.mps
+
+benchmarking/mittelmann_slow/*.mps.gz
+benchmarking/mittelmann_slow/*.mps.bz2

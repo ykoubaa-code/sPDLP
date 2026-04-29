@@ -52,7 +52,7 @@ mkdir -p "${DEST_DIR}" || exit 1
 
 # Instances from miplib2010.
 wget --directory-prefix="${TEMP_DIR}" \
-  http://miplib2010.zib.de/download/miplib2010-1.1.3-complete.tgz || exit 1
+  https://miplib2010.zib.de/download/miplib2010-1.1.3-complete.tgz || exit 1
 tar xzf "${TEMP_DIR}/miplib2010-1.1.3-complete.tgz" -C "${DEST_DIR}" \
   --strip-components 3 \
   miplib2010-1.1.3/instances/miplib2010/buildingenergy.mps.gz \
@@ -67,7 +67,7 @@ for f in chromaticindex1024-7 datt256_lp ex10 fhnw-binschedule0_lp \
     neos-5251015_lp physiciansched3-3 qap15 rmine15_lp s82_lp s100 s250r10 \
     savsched1 scpm1_lp set-cover-model square41 supportcase10 \
     tpl-tub-ws1617_lp; do
-  wget -nv -O - "http://plato.asu.edu/ftp/lptestset/${f}.mps.bz2" | bzcat | \
+  wget -nv -O - "https://plato.asu.edu/ftp/lptestset/${f}.mps.bz2" | bzcat | \
        gzip > "${DEST_DIR}/${f}.mps.gz"
 done
 
@@ -90,12 +90,12 @@ mv "${DEST_DIR}/tpl-tub-ws1617_lp.mps.gz" "${DEST_DIR}/tpl-tub-ws16.mps.gz"
 
 # Download and compile the netlib tool for uncompressing files in the
 # "compressed MPS" format.
-wget --directory-prefix="${TEMP_DIR}" -nv http://www.netlib.org/lp/data/emps.c
+wget --directory-prefix="${TEMP_DIR}" -nv https://www.netlib.org/lp/data/emps.c
 cc -O3 -o "${TEMP_DIR}/emps" "${TEMP_DIR}/emps.c"
 
 # bzipped "compressed MPS" instances from plato.asu.edu/fp/lptestset.
 for f in L1_sixm250obs L1_sixm1000obs Linf_520c; do
-  wget -nv -O - "http://plato.asu.edu/ftp/lptestset/${f}.bz2" | bzcat | \
+  wget -nv -O - "https://plato.asu.edu/ftp/lptestset/${f}.bz2" | bzcat | \
       "${TEMP_DIR}/emps" | gzip > "${DEST_DIR}/${f}.mps.gz"
 done
 
@@ -104,14 +104,14 @@ for f in fome/fome13 misc/cont1 misc/cont11 misc/neos misc/neos3 \
     misc/ns1687037 misc/ns1688926 misc/stormG2_1000 nug/nug08-3rd pds/pds-100 \
     rail/rail4284; do
   instance="$(basename $f)"
-  wget -nv -O - "http://plato.asu.edu/ftp/lptestset/${f}.bz2" | bzcat | \
+  wget -nv -O - "https://plato.asu.edu/ftp/lptestset/${f}.bz2" | bzcat | \
       "${TEMP_DIR}/emps" | gzip > "${DEST_DIR}/${instance}.mps.gz"
 done
 
 # bzipped mps network instances from plato.asu.edu/fp/lptestset.
 for f in 16_n14 i_n13 lo10 long15 netlarge1 netlarge2 netlarge3 netlarge6 \
     square15 wide15; do
-  wget -nv -O - "http://plato.asu.edu/ftp/lptestset/network/${f}.mps.bz2" | \
+  wget -nv -O - "https://plato.asu.edu/ftp/lptestset/network/${f}.mps.bz2" | \
       bzcat | gzip > "${DEST_DIR}/${f}.mps.gz"
 done
 
@@ -120,7 +120,7 @@ for f in infeas/self misc/stat96v1 New/degme New/karted New/tp-6 \
     New/ts-palko; do
   instance="$(basename $f)"
   wget -nv -O - \
-      "http://old.sztaki.hu/~meszaros/public_ftp/lptestset/${f}.gz" | zcat | \
+      "https://old.sztaki.hu/~meszaros/public_ftp/lptestset/${f}.gz" | zcat | \
       "${TEMP_DIR}/emps" | gzip > "${DEST_DIR}/${instance}.mps.gz"
 done
 
@@ -135,7 +135,7 @@ if false; then
 
   # Discontinued bzipped MPS instances from plato.asu.edu/fp/lptestset.
   for f in brazil3; do
-    wget -nv -O - "http://plato.asu.edu/ftp/lptestset/${f}.mps.bz2" | bzcat | \
+    wget -nv -O - "https://plato.asu.edu/ftp/lptestset/${f}.mps.bz2" | bzcat | \
          gzip > "${DEST_DIR}/${f}.mps.gz"
   done
 
@@ -143,7 +143,7 @@ if false; then
   # plato.asu.edu/fp/lptestset.
   for f in misc/neos1 misc/neos2 misc/watson_2 pds/pds-40; do
     instance="$(basename $f)"
-    wget -nv -O - "http://plato.asu.edu/ftp/lptestset/${f}.bz2" | bzcat | \
+    wget -nv -O - "https://plato.asu.edu/ftp/lptestset/${f}.bz2" | bzcat | \
         "${TEMP_DIR}/emps" | gzip > "${DEST_DIR}/${instance}.mps.gz"
   done
 
@@ -152,7 +152,7 @@ if false; then
   for f in misc/dbic1 misc/nug15 misc/stat96v4; do
     instance="$(basename $f)"
     wget -nv -O - \
-        "http://old.sztaki.hu/~meszaros/public_ftp/lptestset/${f}.gz" | zcat | \
+        "https://old.sztaki.hu/~meszaros/public_ftp/lptestset/${f}.gz" | zcat | \
         "${TEMP_DIR}/emps" | gzip > "${DEST_DIR}/${instance}.mps.gz"
   done
 fi
