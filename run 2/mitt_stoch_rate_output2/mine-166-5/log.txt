@@ -1,0 +1,58 @@
+┌ Warning: Package FirstOrderLp does not have JSON3 in its dependencies:
+│ - If you have FirstOrderLp checked out for development and have
+│   added JSON3 as a dependency but haven't updated your primary
+│   environment's manifest file, try `Pkg.resolve()`.
+│ - Otherwise you may need to report an issue with FirstOrderLp
+└ Loading JSON3 into FirstOrderLp from project dependency, future warnings for FirstOrderLp are suppressed.
+Instance: mine-166-5
+Problem after rescaling (Ruiz iterations = 10, l2_norm_rescaling = false):
+  There are 830 variables, 8429 constraints (including 0 equalities) and 19412 nonzero coefficients.
+  Absolute value of nonzero constraint matrix elements: largest=0.338919, smallest=0.000415, avg=0.125974
+  Constraint matrix, infinity norm: max_col=0.338919, min_col=0.147132, max_row=0.338919, min_row=0.016977
+  Absolute value of objective vector elements: largest=59689.628766, smallest=33.618426, avg=5089.733718
+  Absolute value of rhs vector elements: largest=203.667828, smallest=-0.000000, avg=0.170828
+  Gap between upper and lower bounds: #finite=830 of 830, largest=658.216610, smallest=12.102318, avg=294.647606
+runtime                  | residuals                  |  solution information      | relative residuals      |
+#iter   #kkt     seconds | pr norm  du norm   gap     |  pr obj   pr norm  du norm | rel pr  rel du  rel gap |
+0       2.5e+00  4.5e-01 | 0.0e+00  0.0e+00   1.5e+09 |  0.0e+00  0.0e+00  0.0e+00 | 0.0e+00 0.0e+00 1.0e+00 |
+Target 1.00e-01 reached at iteration 120 and time 9.25e-01 
+Target 1.00e-02 reached at iteration 1040 and time 1.63e+00 
+  Stochastic restart triggered with merit 1.25e+02 after 1600 iterations
+  Damped uniform restart accepted with alpha 1.63e-03 | primal residual 8.74e+02 -> 1.79e+03
+
+===== BEFORE RESTART =====
+1600    1.7e+03  2.0e+00 | 8.7e+02  0.0e+00   1.0e+07 | -8.2e+08  2.0e+01  4.0e+07 | 8.7e-04 0.0e+00 6.3e-03 |
+
+===== RESTART POINT =====
+1600    1.7e+03  2.3e+00 | 1.8e+03  0.0e+00   1.1e+07 | -8.2e+08  2.0e+01  4.0e+07 | 1.8e-03 0.0e+00 6.6e-03 |
+
+===== AFTER RESTART =====
+1601    1.7e+03  2.3e+00 | 1.7e+03  0.0e+00   7.1e+06 | -8.2e+08  2.0e+01  4.0e+07 | 1.7e-03 0.0e+00 4.3e-03 |
+Target 1.00e-03 reached at iteration 1680 and time 2.37e+00 
+  Stochastic restart triggered with merit 7.68e+02 after 280 iterations
+  Damped uniform restart accepted with alpha 1.63e-03 | primal residual 4.03e+02 -> 9.92e+02
+
+===== BEFORE RESTART =====
+1880    2.0e+03  2.5e+00 | 4.0e+02  0.0e+00  -9.2e+04 | -8.2e+08  2.0e+01  4.0e+07 | 4.0e-04 0.0e+00 5.6e-05 |
+
+===== RESTART POINT =====
+1880    2.0e+03  2.6e+00 | 9.9e+02  0.0e+00   2.0e+05 | -8.2e+08  2.0e+01  4.0e+07 | 9.9e-04 0.0e+00 1.2e-04 |
+
+===== AFTER RESTART =====
+1881    2.0e+03  2.6e+00 | 1.0e+03  0.0e+00   2.4e+06 | -8.2e+08  2.0e+01  4.0e+07 | 1.0e-03 0.0e+00 1.4e-03 |
+Target 1.00e-04 reached at iteration 1960 and time 2.65e+00 
+1960    2.1e+03  2.6e+00 | 1.4e+01  0.0e+00   5.0e+04 | -8.2e+08  2.0e+01  4.0e+07 | 1.4e-05 0.0e+00 3.0e-05 |
+Avg solution:
+  pr_infeas=  0.00465535 pr_obj=   -821768336.4 dual_infeas=           0 dual_obj=   -821818135.7
+  primal norms: L1=    151829.4844, L2=    6828.499523, Linf=    615.6774269
+  dual norms:   L1=    37634620.21, L2=    1486009.856, Linf=    925540.8978
+Terminated after 1961 iterations: OPTIMAL
+For average candidate:
+Primal objective: -821768336.419423, dual objective: -821818135.693594, corrected dual objective: -821818135.693594 
+Estimated optimal objective range: [-821818135.693594, -821723770.276103] 
+Lagrangian value: -821763677.290807 
+Performance profile stats:
+  gap targets = [0.1, 0.01, 0.001, 0.0001]
+  first iteration to target = [120, 1040, 1680, 1960]
+  first time to target = [0.9250001907348633, 1.6349999904632568, 2.367000102996826, 2.6460001468658447]
+Elapsed time: 4.7780556 sec

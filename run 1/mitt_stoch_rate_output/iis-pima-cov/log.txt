@@ -1,0 +1,111 @@
+┌ Warning: Package FirstOrderLp does not have JSON3 in its dependencies:
+│ - If you have FirstOrderLp checked out for development and have
+│   added JSON3 as a dependency but haven't updated your primary
+│   environment's manifest file, try `Pkg.resolve()`.
+│ - Otherwise you may need to report an issue with FirstOrderLp
+└ Loading JSON3 into FirstOrderLp from project dependency, future warnings for FirstOrderLp are suppressed.
+Instance: iis-pima-cov
+Problem after rescaling (Ruiz iterations = 10, l2_norm_rescaling = false):
+  There are 736 variables, 7201 constraints (including 0 equalities) and 71941 nonzero coefficients.
+  Absolute value of nonzero constraint matrix elements: largest=0.316228, smallest=0.008691, avg=0.024026
+  Constraint matrix, infinity norm: max_col=0.316228, min_col=0.009161, max_row=0.316228, min_row=0.013975
+  Absolute value of objective vector elements: largest=1.000000, smallest=0.027482, avg=0.220110
+  Absolute value of rhs vector elements: largest=0.353553, smallest=0.316228, avg=0.316396
+  Gap between upper and lower bounds: #finite=736 of 736, largest=36.386811, smallest=1.000000, avg=7.422950
+runtime                  | residuals                  |  solution information      | relative residuals      |
+#iter   #kkt     seconds | pr norm  du norm   gap     |  pr obj   pr norm  du norm | rel pr  rel du  rel gap |
+0       2.5e+00  1.7e+00 | 8.5e+01  0.0e+00   0.0e+00 |  0.0e+00  0.0e+00  0.0e+00 | 9.9e-01 0.0e+00 0.0e+00 |
+Target 1.00e-01 reached at iteration 1120 and time 5.42e+00 
+2000    2.2e+03  7.6e+00 | 1.1e-02  0.0e+00   2.7e+00 |  2.7e+01  2.8e+00  2.7e+00 | 1.2e-04 0.0e+00 5.2e-02 |
+4000    4.3e+03  1.1e+01 | 5.3e-03  0.0e+00   1.3e+00 |  2.7e+01  2.8e+00  2.7e+00 | 6.2e-05 0.0e+00 2.5e-02 |
+6000    6.4e+03  1.4e+01 | 3.5e-03  0.0e+00   8.8e-01 |  2.7e+01  2.8e+00  2.7e+00 | 4.1e-05 0.0e+00 1.6e-02 |
+8000    8.5e+03  1.8e+01 | 2.6e-03  0.0e+00   6.6e-01 |  2.7e+01  2.8e+00  2.7e+00 | 3.1e-05 0.0e+00 1.2e-02 |
+Target 1.00e-02 reached at iteration 9840 and time 2.10e+01 
+10000   1.1e+04  2.1e+01 | 2.1e-03  0.0e+00   5.3e-01 |  2.7e+01  2.8e+00  2.7e+00 | 2.5e-05 0.0e+00 9.8e-03 |
+12000   1.3e+04  2.5e+01 | 1.8e-03  0.0e+00   4.4e-01 |  2.7e+01  2.8e+00  2.7e+00 | 2.1e-05 0.0e+00 8.2e-03 |
+14000   1.5e+04  2.8e+01 | 1.5e-03  0.0e+00   3.8e-01 |  2.7e+01  2.8e+00  2.7e+00 | 1.8e-05 0.0e+00 7.0e-03 |
+16000   1.7e+04  3.2e+01 | 1.3e-03  0.0e+00   3.3e-01 |  2.7e+01  2.8e+00  2.7e+00 | 1.5e-05 0.0e+00 6.1e-03 |
+18000   1.9e+04  3.5e+01 | 1.2e-03  0.0e+00   2.9e-01 |  2.7e+01  2.8e+00  2.7e+00 | 1.4e-05 0.0e+00 5.4e-03 |
+20000   2.1e+04  3.8e+01 | 1.1e-03  0.0e+00   2.6e-01 |  2.7e+01  2.8e+00  2.7e+00 | 1.2e-05 0.0e+00 4.9e-03 |
+22000   2.3e+04  4.2e+01 | 9.7e-04  0.0e+00   2.4e-01 |  2.7e+01  2.8e+00  2.7e+00 | 1.1e-05 0.0e+00 4.5e-03 |
+24000   2.5e+04  4.5e+01 | 8.9e-04  0.0e+00   2.2e-01 |  2.7e+01  2.8e+00  2.7e+00 | 1.0e-05 0.0e+00 4.1e-03 |
+26000   2.7e+04  4.8e+01 | 8.2e-04  0.0e+00   2.0e-01 |  2.7e+01  2.8e+00  2.7e+00 | 9.5e-06 0.0e+00 3.8e-03 |
+28000   3.0e+04  5.1e+01 | 7.6e-04  0.0e+00   1.9e-01 |  2.7e+01  2.8e+00  2.7e+00 | 8.9e-06 0.0e+00 3.5e-03 |
+30000   3.2e+04  5.4e+01 | 7.1e-04  0.0e+00   1.8e-01 |  2.7e+01  2.8e+00  2.7e+00 | 8.3e-06 0.0e+00 3.3e-03 |
+32000   3.4e+04  5.7e+01 | 6.7e-04  0.0e+00   1.7e-01 |  2.7e+01  2.8e+00  2.8e+00 | 7.8e-06 0.0e+00 3.1e-03 |
+34000   3.6e+04  6.0e+01 | 6.3e-04  0.0e+00   1.6e-01 |  2.7e+01  2.8e+00  2.8e+00 | 7.3e-06 0.0e+00 2.9e-03 |
+36000   3.8e+04  6.4e+01 | 5.9e-04  0.0e+00   1.5e-01 |  2.7e+01  2.8e+00  2.8e+00 | 6.9e-06 0.0e+00 2.7e-03 |
+38000   4.0e+04  6.7e+01 | 5.6e-04  0.0e+00   1.4e-01 |  2.7e+01  2.8e+00  2.8e+00 | 6.5e-06 0.0e+00 2.6e-03 |
+40000   4.2e+04  7.0e+01 | 5.3e-04  0.0e+00   1.3e-01 |  2.7e+01  2.8e+00  2.8e+00 | 6.2e-06 0.0e+00 2.5e-03 |
+42000   4.4e+04  7.3e+01 | 5.1e-04  0.0e+00   1.3e-01 |  2.7e+01  2.8e+00  2.8e+00 | 5.9e-06 0.0e+00 2.3e-03 |
+44000   4.6e+04  7.6e+01 | 4.9e-04  0.0e+00   1.2e-01 |  2.7e+01  2.8e+00  2.8e+00 | 5.7e-06 0.0e+00 2.2e-03 |
+46000   4.8e+04  7.9e+01 | 4.6e-04  0.0e+00   1.2e-01 |  2.7e+01  2.8e+00  2.8e+00 | 5.4e-06 0.0e+00 2.1e-03 |
+48000   5.1e+04  8.3e+01 | 4.5e-04  0.0e+00   1.1e-01 |  2.7e+01  2.8e+00  2.8e+00 | 5.2e-06 0.0e+00 2.1e-03 |
+50000   5.3e+04  8.6e+01 | 4.3e-04  0.0e+00   1.1e-01 |  2.7e+01  2.8e+00  2.8e+00 | 5.0e-06 0.0e+00 2.0e-03 |
+52000   5.5e+04  8.9e+01 | 4.1e-04  0.0e+00   1.0e-01 |  2.7e+01  2.8e+00  2.8e+00 | 4.8e-06 0.0e+00 1.9e-03 |
+54000   5.7e+04  9.2e+01 | 4.0e-04  0.0e+00   9.9e-02 |  2.7e+01  2.8e+00  2.8e+00 | 4.6e-06 0.0e+00 1.8e-03 |
+56000   5.9e+04  9.5e+01 | 3.8e-04  0.0e+00   9.5e-02 |  2.7e+01  2.8e+00  2.8e+00 | 4.5e-06 0.0e+00 1.8e-03 |
+  Stochastic restart triggered with merit 9.71e-06 after 57800 iterations
+  Damped uniform restart accepted with alpha 1.00e+00 | primal residual 3.71e-04 -> 0.00e+00
+
+===== BEFORE RESTART =====
+57800   6.1e+04  9.8e+01 | 3.7e-04  0.0e+00   9.2e-02 |  2.7e+01  2.8e+00  2.8e+00 | 4.3e-06 0.0e+00 1.7e-03 |
+
+===== RESTART POINT =====
+57800   6.1e+04  9.9e+01 | 0.0e+00  0.0e+00   3.5e+02 |  3.8e+02  1.6e+01  2.8e+00 | 0.0e+00 0.0e+00 8.7e-01 |
+
+===== AFTER RESTART =====
+57801   6.1e+04  9.9e+01 | 0.0e+00  0.0e+00   1.2e+02 |  1.2e+02  8.5e+00  2.4e+00 | 0.0e+00 0.0e+00 9.9e-01 |
+  Stochastic restart triggered with merit 6.91e-01 after 80 iterations
+  Damped uniform restart accepted with alpha 1.00e+00 | primal residual 0.00e+00 -> 0.00e+00
+
+===== BEFORE RESTART =====
+57880   6.1e+04  9.9e+01 | 0.0e+00  0.0e+00   7.3e+00 |  3.1e+01  2.9e+00  2.2e+00 | 0.0e+00 0.0e+00 1.3e-01 |
+
+===== RESTART POINT =====
+57880   6.1e+04  9.9e+01 | 0.0e+00  0.0e+00   3.3e+02 |  3.5e+02  1.5e+01  2.2e+00 | 0.0e+00 0.0e+00 8.7e-01 |
+
+===== AFTER RESTART =====
+57881   6.1e+04  9.9e+01 | 6.7e-01  0.0e+00   8.7e+01 |  9.6e+01  7.6e+00  2.2e+00 | 7.8e-03 0.0e+00 8.2e-01 |
+58000   6.1e+04  9.9e+01 | 9.5e-02  0.0e+00   1.7e+00 |  2.7e+01  2.8e+00  2.3e+00 | 1.1e-03 0.0e+00 3.1e-02 |
+  Stochastic restart triggered with merit 2.07e-01 after 240 iterations
+  Damped uniform restart accepted with alpha 1.00e+00 | primal residual 6.26e-02 -> 0.00e+00
+
+===== BEFORE RESTART =====
+58120   6.1e+04  9.9e+01 | 6.3e-02  0.0e+00   7.3e-01 |  2.7e+01  2.8e+00  2.5e+00 | 7.3e-04 0.0e+00 1.4e-02 |
+
+===== RESTART POINT =====
+58120   6.1e+04  9.9e+01 | 0.0e+00  0.0e+00   3.5e+02 |  3.7e+02  1.6e+01  2.5e+00 | 0.0e+00 0.0e+00 8.7e-01 |
+
+===== AFTER RESTART =====
+58121   6.1e+04  9.9e+01 | 3.9e-01  0.0e+00   9.3e+01 |  8.5e+01  7.4e+00  2.5e+00 | 4.5e-03 0.0e+00 9.9e-01 |
+60000   6.3e+04  1.0e+02 | 7.2e-03  0.0e+00   8.5e-02 |  2.7e+01  2.8e+00  2.7e+00 | 8.4e-05 0.0e+00 1.6e-03 |
+Target 1.00e-03 reached at iteration 60960 and time 1.04e+02 
+62000   6.5e+04  1.1e+02 | 3.7e-03  0.0e+00   3.9e-02 |  2.7e+01  2.8e+00  2.7e+00 | 4.3e-05 0.0e+00 7.1e-04 |
+64000   6.7e+04  1.1e+02 | 2.4e-03  0.0e+00   2.5e-02 |  2.7e+01  2.8e+00  2.7e+00 | 2.8e-05 0.0e+00 4.6e-04 |
+66000   6.9e+04  1.1e+02 | 1.8e-03  0.0e+00   1.8e-02 |  2.7e+01  2.8e+00  2.7e+00 | 2.1e-05 0.0e+00 3.4e-04 |
+68000   7.2e+04  1.1e+02 | 1.4e-03  0.0e+00   1.5e-02 |  2.7e+01  2.8e+00  2.7e+00 | 1.6e-05 0.0e+00 2.7e-04 |
+70000   7.4e+04  1.2e+02 | 1.1e-03  0.0e+00   1.2e-02 |  2.7e+01  2.8e+00  2.7e+00 | 1.3e-05 0.0e+00 2.2e-04 |
+72000   7.6e+04  1.2e+02 | 9.8e-04  0.0e+00   1.0e-02 |  2.7e+01  2.8e+00  2.7e+00 | 1.1e-05 0.0e+00 1.9e-04 |
+74000   7.8e+04  1.2e+02 | 8.5e-04  0.0e+00   9.0e-03 |  2.7e+01  2.8e+00  2.7e+00 | 9.9e-06 0.0e+00 1.7e-04 |
+76000   8.0e+04  1.3e+02 | 7.6e-04  0.0e+00   8.0e-03 |  2.7e+01  2.8e+00  2.7e+00 | 8.8e-06 0.0e+00 1.5e-04 |
+78000   8.2e+04  1.3e+02 | 6.8e-04  0.0e+00   7.2e-03 |  2.7e+01  2.8e+00  2.7e+00 | 7.9e-06 0.0e+00 1.3e-04 |
+80000   8.4e+04  1.3e+02 | 6.2e-04  0.0e+00   6.5e-03 |  2.7e+01  2.8e+00  2.7e+00 | 7.2e-06 0.0e+00 1.2e-04 |
+82000   8.6e+04  1.4e+02 | 5.6e-04  0.0e+00   5.9e-03 |  2.7e+01  2.8e+00  2.7e+00 | 6.6e-06 0.0e+00 1.1e-04 |
+84000   8.8e+04  1.4e+02 | 5.2e-04  0.0e+00   5.5e-03 |  2.7e+01  2.8e+00  2.7e+00 | 6.0e-06 0.0e+00 1.0e-04 |
+Target 1.00e-04 reached at iteration 84280 and time 1.39e+02 
+84280   8.9e+04  1.4e+02 | 5.1e-04  0.0e+00   5.4e-03 |  2.7e+01  2.8e+00  2.7e+00 | 6.0e-06 0.0e+00 1.0e-04 |
+Avg solution:
+  pr_infeas=  8.5237e-05 pr_obj=    26.62286505 dual_infeas=           0 dual_obj=    26.61744744
+  primal norms: L1=     536.686811, L2=    64.57531289, Linf=    16.58646487
+  dual norms:   L1=    84.15172663, L2=    8.668022781, Linf=    2.526104104
+Terminated after 84281 iterations: OPTIMAL
+For average candidate:
+Primal objective: 26.622865, dual objective: 26.617447, corrected dual objective: 26.617447 
+Estimated optimal objective range: [26.617494, 26.624418] 
+Lagrangian value: 26.619612 
+Performance profile stats:
+  gap targets = [0.1, 0.01, 0.001, 0.0001]
+  first iteration to target = [1120, 9840, 60960, 84280]
+  first time to target = [5.41700005531311, 20.986999988555908, 103.70099997520447, 138.53399991989136]
+Elapsed time: 145.2188114 sec

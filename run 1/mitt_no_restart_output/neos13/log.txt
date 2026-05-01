@@ -1,0 +1,45 @@
+┌ Warning: Package FirstOrderLp does not have JSON3 in its dependencies:
+│ - If you have FirstOrderLp checked out for development and have
+│   added JSON3 as a dependency but haven't updated your primary
+│   environment's manifest file, try `Pkg.resolve()`.
+│ - Otherwise you may need to report an issue with FirstOrderLp
+└ Loading JSON3 into FirstOrderLp from project dependency, future warnings for FirstOrderLp are suppressed.
+Instance: neos13
+Problem after rescaling (Ruiz iterations = 10, l2_norm_rescaling = false):
+  There are 1827 variables, 20852 constraints (including 0 equalities) and 253842 nonzero coefficients.
+  Absolute value of nonzero constraint matrix elements: largest=0.615934, smallest=0.000000, avg=0.004586
+  Constraint matrix, infinity norm: max_col=0.615934, min_col=0.004452, max_row=0.615934, min_row=0.003020
+  Absolute value of objective vector elements: largest=0.221203, smallest=0.000000, avg=0.001157
+  Absolute value of rhs vector elements: largest=120.771162, smallest=-0.000000, avg=0.205202
+  Gap between upper and lower bounds: #finite=1827 of 1827, largest=917.743935, smallest=3.997412, avg=7.878343
+runtime                  | residuals                  |  solution information      | relative residuals      |
+#iter   #kkt     seconds | pr norm  du norm   gap     |  pr obj   pr norm  du norm | rel pr  rel du  rel gap |
+0       2.5e+00  5.5e-01 | 1.6e+03  0.0e+00   1.0e+03 |  0.0e+00  0.0e+00  0.0e+00 | 6.5e-01 0.0e+00 1.0e+00 |
+Target 1.00e-01 reached at iteration 160 and time 1.40e+00 
+2000    2.1e+03  4.9e+00 | 4.5e+01  0.0e+00  -1.1e+01 | -1.9e+02  3.9e+01  4.9e-01 | 1.8e-02 0.0e+00 3.0e-02 |
+4000    4.2e+03  8.1e+00 | 4.0e+01  0.0e+00  -1.5e+01 | -1.9e+02  3.9e+01  5.5e-01 | 1.6e-02 0.0e+00 4.1e-02 |
+6000    6.3e+03  1.1e+01 | 3.9e+01  0.0e+00  -2.1e+01 | -1.9e+02  3.9e+01  6.5e-01 | 1.5e-02 0.0e+00 5.7e-02 |
+8000    8.4e+03  1.3e+01 | 1.8e+01  0.0e+00  -1.4e+01 | -1.6e+02  3.9e+01  1.2e+00 | 7.3e-03 0.0e+00 4.6e-02 |
+10000   1.1e+04  1.6e+01 | 4.2e+00  0.0e+00  -4.3e+00 | -1.4e+02  3.9e+01  1.8e+00 | 1.6e-03 0.0e+00 1.6e-02 |
+Target 1.00e-02 reached at iteration 11520 and time 1.75e+01 
+12000   1.3e+04  1.8e+01 | 2.2e+00  0.0e+00  -2.4e+00 | -1.3e+02  3.9e+01  2.0e+00 | 8.8e-04 0.0e+00 9.0e-03 |
+14000   1.5e+04  2.1e+01 | 1.5e+00  0.0e+00  -1.7e+00 | -1.3e+02  3.9e+01  2.0e+00 | 6.1e-04 0.0e+00 6.6e-03 |
+16000   1.7e+04  2.3e+01 | 1.2e+00  0.0e+00  -1.5e+00 | -1.3e+02  3.9e+01  2.1e+00 | 4.7e-04 0.0e+00 5.7e-03 |
+18000   1.9e+04  2.6e+01 | 1.0e+00  0.0e+00  -1.4e+00 | -1.3e+02  3.9e+01  2.2e+00 | 4.0e-04 0.0e+00 5.4e-03 |
+Target 1.00e-03 reached at iteration 19170 and time 2.70e+01 
+Target 1.00e-04 reached at iteration 19170 and time 2.70e+01 
+19170   2.0e+04  2.7e+01 | 4.0e-14  0.0e+00   1.2e-12 | -1.3e+02  3.9e+01  2.9e+00 | 1.6e-17 0.0e+00 4.5e-15 |
+Avg solution:
+  pr_infeas= 3.84588e-15 pr_obj=   -126.1783778 dual_infeas=           0 dual_obj=   -126.1783778
+  primal norms: L1=    8595.013761, L2=    560.8296904, Linf=    396.8954026
+  dual norms:   L1=    118.7382793, L2=    110.2581148, Linf=    110.0489427
+Terminated after 19171 iterations: OPTIMAL
+For average candidate:
+Primal objective: -126.178378, dual objective: -126.178378, corrected dual objective: -126.178378 
+Estimated optimal objective range: [-126.178378, -126.178378] 
+Lagrangian value: -126.178378 
+Performance profile stats:
+  gap targets = [0.1, 0.01, 0.001, 0.0001]
+  first iteration to target = [160, 11520, 19170, 19170]
+  first time to target = [1.4010000228881836, 17.513000011444092, 26.957000017166138, 26.957000017166138]
+Elapsed time: 28.9918007 sec

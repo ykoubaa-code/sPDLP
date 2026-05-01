@@ -1,0 +1,61 @@
+┌ Warning: Package FirstOrderLp does not have JSON3 in its dependencies:
+│ - If you have FirstOrderLp checked out for development and have
+│   added JSON3 as a dependency but haven't updated your primary
+│   environment's manifest file, try `Pkg.resolve()`.
+│ - Otherwise you may need to report an issue with FirstOrderLp
+└ Loading JSON3 into FirstOrderLp from project dependency, future warnings for FirstOrderLp are suppressed.
+70 constraints involving exactly a single variable
+Instance: sp98ir
+Problem after rescaling (Ruiz iterations = 10, l2_norm_rescaling = false):
+  There are 1680 variables, 1531 constraints (including 0 equalities) and 71704 nonzero coefficients.
+  Absolute value of nonzero constraint matrix elements: largest=0.735350, smallest=0.000936, avg=0.012472
+  Constraint matrix, infinity norm: max_col=0.735350, min_col=0.043259, max_row=0.735350, min_row=0.010109
+  Absolute value of objective vector elements: largest=234079.419970, smallest=51535.221310, avg=136083.880552
+  Absolute value of rhs vector elements: largest=13.066130, smallest=-0.000000, avg=3.194484
+  Gap between upper and lower bounds: #finite=1680 of 1680, largest=233.604566, smallest=0.000000, avg=97.043934
+runtime                  | residuals                  |  solution information      | relative residuals      |
+#iter   #kkt     seconds | pr norm  du norm   gap     |  pr obj   pr norm  du norm | rel pr  rel du  rel gap |
+0       2.5e+00  1.7e+00 | 6.6e+03  0.0e+00   0.0e+00 |  0.0e+00  0.0e+00  0.0e+00 | 1.0e+00 0.0e+00 0.0e+00 |
+Target 1.00e-01 reached at iteration 80 and time 3.27e+00 
+Target 1.00e-02 reached at iteration 320 and time 3.82e+00 
+2000    2.2e+03  5.5e+00 | 7.7e+00  0.0e+00  -2.6e+05 |  2.2e+08  3.8e+00  1.3e+07 | 1.2e-03 0.0e+00 6.0e-04 |
+Target 1.00e-03 reached at iteration 2320 and time 5.77e+00 
+4000    4.4e+03  7.7e+00 | 3.8e+00  0.0e+00  -1.3e+05 |  2.2e+08  3.9e+00  1.3e+07 | 5.7e-04 0.0e+00 3.0e-04 |
+  Stochastic restart triggered with merit 6.08e+02 after 4600 iterations
+  Damped uniform restart accepted with alpha 1.38e-02 | primal residual 3.25e+00 -> 7.30e+00
+
+===== BEFORE RESTART =====
+4600    5.0e+03  8.4e+00 | 3.3e+00  0.0e+00  -1.1e+05 |  2.2e+08  3.9e+00  1.3e+07 | 4.9e-04 0.0e+00 2.6e-04 |
+
+===== RESTART POINT =====
+4600    5.0e+03  9.2e+00 | 7.3e+00  0.0e+00   1.6e+08 |  3.8e+08  4.1e+00  1.3e+07 | 1.1e-03 0.0e+00 2.7e-01 |
+
+===== AFTER RESTART =====
+4601    5.0e+03  9.2e+00 | 2.3e+00  0.0e+00   9.2e+07 |  3.0e+08  4.0e+00  1.3e+07 | 3.5e-04 0.0e+00 1.8e-01 |
+  Stochastic restart triggered with merit 1.38e+04 after 40 iterations
+  Damped uniform restart accepted with alpha 5.59e-04 | primal residual 1.76e-01 -> 4.09e-01
+
+===== BEFORE RESTART =====
+4640    5.0e+03  9.2e+00 | 1.8e-01  0.0e+00   6.4e+06 |  2.2e+08  3.9e+00  1.3e+07 | 2.7e-05 0.0e+00 1.5e-02 |
+
+===== RESTART POINT =====
+4640    5.0e+03  9.4e+00 | 4.1e-01  0.0e+00   1.3e+07 |  2.3e+08  3.9e+00  1.3e+07 | 6.2e-05 0.0e+00 2.9e-02 |
+
+===== AFTER RESTART =====
+4641    5.0e+03  9.4e+00 | 2.4e+00  0.0e+00   5.8e+06 |  2.2e+08  3.9e+00  1.3e+07 | 3.7e-04 0.0e+00 1.4e-02 |
+Target 1.00e-04 reached at iteration 5160 and time 9.82e+00 
+5160    5.6e+03  9.8e+00 | 3.9e-01  0.0e+00  -4.3e+04 |  2.2e+08  3.9e+00  1.3e+07 | 5.8e-05 0.0e+00 9.9e-05 |
+Avg solution:
+  pr_infeas=  0.00458854 pr_obj=      216581909 dual_infeas=           0 dual_obj=    216624924.3
+  primal norms: L1=     1500.94305, L2=    214.2089812, Linf=    91.81747249
+  dual norms:   L1=    121037465.1, L2=    11762662.31, Linf=    3515421.727
+Terminated after 5161 iterations: OPTIMAL
+For average candidate:
+Primal objective: 216581908.956122, dual objective: 216624924.266854, corrected dual objective: 216624924.266854 
+Estimated optimal objective range: [216645801.683227, 216805901.895224] 
+Lagrangian value: 216658956.995407 
+Performance profile stats:
+  gap targets = [0.1, 0.01, 0.001, 0.0001]
+  first iteration to target = [80, 320, 2320, 5160]
+  first time to target = [3.2730000019073486, 3.8239998817443848, 5.765999794006348, 9.823999881744385]
+Elapsed time: 14.8731277 sec
