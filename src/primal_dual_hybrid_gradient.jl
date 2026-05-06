@@ -13,6 +13,7 @@
 # limitations under the License.
 
 using JSON3
+using Random
 
 """
 Parameters of the Malitsky and Pock lineseach algorithm
@@ -794,6 +795,7 @@ function optimize(
     params.verbosity,
     original_problem,
   )
+  Random.seed!(1) 
   problem = scaled_problem.scaled_qp
 
   primal_size = length(problem.variable_lower_bound)
@@ -862,6 +864,7 @@ function optimize(
     params.restart_params.primal_weight_update_smoothing
 
   iteration_stats = IterationStats[]
+  convergence_score_log = initialize_convergence_score_log()
   performance_profile_stats = initialize_performance_profile_stats()
   start_time = time()
   force_print_next_iteration = false
@@ -931,6 +934,18 @@ function optimize(
         solver_state.step_size,
         solver_state.primal_weight,
         POINT_TYPE_AVERAGE_ITERATE,
+      )
+      ci = current_iteration_stats.convergence_information[1]
+
+      current_score =
+        ci.relative_l2_primal_residual +
+        ci.relative_l2_dual_residual +
+        ci.relative_optimality_gap
+
+      add_convergence_score!(
+        convergence_score_log,
+        iteration - 1,
+        current_score,
       )
 
       update_performance_profile_stats!(
@@ -1023,6 +1038,10 @@ function optimize(
         open("performance_profile.json", "w") do io
           JSON3.write(io, solve_log, allow_inf=true)
         end
+        write_convergence_score_log(
+          convergence_score_log,
+          "convergence_score_log.txt",
+        )
         return unscaled_saddle_point_output(
           scaled_problem,
           avg_primal_solution,
@@ -1059,7 +1078,9 @@ function optimize(
       )
 
       if current_iteration_stats.restart_used != RESTART_CHOICE_NO_RESTART
-      
+        
+        mark_last_iteration_as_restart!(convergence_score_log)
+
         # 1️ BEFORE RESTART (unchanged)
         println("\n===== BEFORE RESTART =====")
         display_iteration_stats(current_iteration_stats, params.verbosity)
