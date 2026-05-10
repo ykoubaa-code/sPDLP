@@ -1,5 +1,0 @@
-instance,target,first_iteration_to_target,first_time_to_target,status
-rail02,0.1,1160,41.200000047683716,ok
-rail02,0.01,1960,65.33200001716614,ok
-rail02,0.001,-1,inf,ok
-rail02,0.0001,-1,inf,ok
