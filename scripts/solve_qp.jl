@@ -587,6 +587,8 @@ function string_to_stochastic_restart_action(action::String)
     return FirstOrderLp.STOCHASTIC_UNIFORM_PRIMAL_BOUNDS
   elseif action == "damped_uniform_primal_bounds"
     return FirstOrderLp.STOCHASTIC_DAMPED_UNIFORM_PRIMAL_BOUNDS
+  elseif action == "stochastic_new"
+    return FirstOrderLp.STOCHASTIC_NEW
   else
     error("Unknown stochastic restart action $(action)")
   end

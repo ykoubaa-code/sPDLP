@@ -795,7 +795,7 @@ function optimize(
     params.verbosity,
     original_problem,
   )
-  Random.seed!(1) 
+  Random.seed!(2) 
   problem = scaled_problem.scaled_qp
 
   primal_size = length(problem.variable_lower_bound)

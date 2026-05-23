@@ -80,6 +80,50 @@ function unscaled_saddle_point_output(
   )
 end
 
+mutable struct ConvergenceScoreLog
+  iterations::Vector{Int64}
+  scores::Vector{Float64}
+  restarted::Vector{Int64}
+end
+
+function initialize_convergence_score_log()
+  return ConvergenceScoreLog(Int64[], Float64[], Int64[])
+end
+
+function add_convergence_score!(
+  log::ConvergenceScoreLog,
+  iteration::Int64,
+  score::Float64,
+)
+  push!(log.iterations, iteration)
+  push!(log.scores, score)
+  push!(log.restarted, 0)
+end
+
+function mark_last_iteration_as_restart!(log::ConvergenceScoreLog)
+  if !isempty(log.restarted)
+    log.restarted[end] = 1
+  end
+end
+
+function write_convergence_score_log(
+  log::ConvergenceScoreLog,
+  path::String,
+)
+  open(path, "w") do io
+    println(io, "iteration score restarted")
+    for i in eachindex(log.iterations)
+      Printf.@printf(
+        io,
+        "%d %.16e %d\n",
+        log.iterations[i],
+        log.scores[i],
+        log.restarted[i],
+      )
+    end
+  end
+end
+
 """
 Projects the given point onto a set of bounds.
 """
@@ -375,7 +419,7 @@ StochasticRestartAction enum
 - `STOCHASTIC_UNIFORM_PRIMAL_BOUNDS`: Sample the primal variables uniformly
   over their box bounds and reset the dual variables to zero.
 """
-@enum StochasticRestartAction STOCHASTIC_RESET_MOMENTUM STOCHASTIC_UNIFORM_PRIMAL_BOUNDS STOCHASTIC_DAMPED_UNIFORM_PRIMAL_BOUNDS
+@enum StochasticRestartAction STOCHASTIC_RESET_MOMENTUM STOCHASTIC_UNIFORM_PRIMAL_BOUNDS STOCHASTIC_DAMPED_UNIFORM_PRIMAL_BOUNDS STOCHASTIC_NEW
 
 mutable struct RestartParameters
   """
@@ -684,6 +728,62 @@ function compute_restart_merit(
         norm(current_dual_solution - previous_dual_solution)
 end
 
+
+function weighted_restart_merit(
+  current_primal_solution::AbstractVector{Float64},
+  previous_primal_solution::AbstractVector{Float64},
+  current_dual_solution::AbstractVector{Float64},
+  previous_dual_solution::AbstractVector{Float64},
+  primal_norm_params::AbstractVector{Float64},
+  dual_norm_params::AbstractVector{Float64},
+)
+  delta_primal = current_primal_solution - previous_primal_solution
+  delta_dual = current_dual_solution - previous_dual_solution
+
+  return sqrt(
+    weighted_norm(delta_primal, primal_norm_params)^2 +
+    weighted_norm(delta_dual, dual_norm_params)^2
+  )
+end
+
+
+function new_restart_merit(
+  scaled_problem::ScaledQpProblem,
+  qp_cache,
+  termination_criteria,
+  primal_solution::AbstractVector{Float64},
+  dual_solution::AbstractVector{Float64},
+  step_size::Float64,
+  primal_weight::Float64,
+  point_type::PointType,
+)
+  stats = evaluate_unscaled_iteration_stats(
+    scaled_problem,
+    qp_cache,
+    termination_criteria,
+    true,
+    primal_solution,
+    dual_solution,
+    1,
+    0.0,
+    0.0,
+    termination_criteria.eps_optimal_absolute,
+    termination_criteria.eps_optimal_relative,
+    step_size,
+    primal_weight,
+    point_type,
+  )
+
+  ci = stats.convergence_information[1]
+
+  return max(
+    ci.relative_l2_primal_residual,
+    ci.relative_l2_dual_residual,
+    ci.relative_optimality_gap,
+  )
+end
+
+
 """
 Samples a primal restart point uniformly over the variable bounds.
 If a variable has non-finite bounds, fall back to the current value.
@@ -749,6 +849,39 @@ function unscaled_l2_primal_residual(
 end
 
 """
+Computes the same unscaled L2 dual residual that is shown in the iteration
+statistics table.
+"""
+function unscaled_l2_dual_residual(
+  scaled_problem::ScaledQpProblem,
+  qp_cache,
+  termination_criteria,
+  primal_solution::AbstractVector{Float64},
+  dual_solution::AbstractVector{Float64},
+  step_size::Float64,
+  primal_weight::Float64,
+)
+  stats = evaluate_unscaled_iteration_stats(
+    scaled_problem,
+    qp_cache,
+    termination_criteria,
+    true,   # record_iteration_stats
+    primal_solution,
+    dual_solution,
+    1,      # dummy iteration index
+    0.0,    # dummy time
+    0.0,    # dummy kkt count
+    termination_criteria.eps_optimal_absolute,
+    termination_criteria.eps_optimal_relative,
+    step_size,
+    primal_weight,
+    POINT_TYPE_CURRENT_ITERATE,
+  )
+
+  return stats.convergence_information[1].l2_dual_residual
+end
+
+"""
 Forms the convex combination (1 - alpha) * current + alpha * sampled.
 """
 function convex_combination!(
@@ -760,6 +893,101 @@ function convex_combination!(
   @assert 0.0 <= alpha <= 1.0
   output .= (1-alpha)*current_point + alpha*sampled_point
 end
+
+
+
+function affine_combination!(
+  output::AbstractVector{Float64},
+  base_point::AbstractVector{Float64},
+  sampled_point::AbstractVector{Float64},
+  alpha::Float64,
+)
+  output .= base_point .+ alpha .* (sampled_point .- base_point)
+end
+
+#To test
+
+function new_test_candidate!(
+  restart_primal_solution::AbstractVector{Float64},
+  base_primal_solution::AbstractVector{Float64},
+  base_dual_solution::AbstractVector{Float64},
+  scaled_problem::ScaledQpProblem,
+  qp_cache,
+  termination_criteria,
+  step_size::Float64,
+  primal_weight::Float64,
+  restart_params::RestartParameters,
+)
+  problem = scaled_problem.scaled_qp
+
+  sampled_primal = copy(base_primal_solution)
+  candidate_primal = similar(base_primal_solution)
+
+  sample_uniform_primal_restart!(
+    sampled_primal,
+    problem,
+    base_primal_solution,
+  )
+
+  base_residual_norm = unscaled_l2_primal_residual(
+    scaled_problem,
+    qp_cache,
+    termination_criteria,
+    base_primal_solution,
+    base_dual_solution,
+    step_size,
+    primal_weight,
+  )
+  original_qp = scaled_problem.original_qp
+
+    
+  #Unscaled problem: 
+  direction = sampled_primal - base_primal_solution
+  orig_direc  = direction ./ scaled_problem.variable_rescaling
+  x_base_orig = base_primal_solution ./ scaled_problem.variable_rescaling 
+  kd_origin   = original_qp.constraint_matrix *  orig_direc
+  kd_ori_norm = dot(kd_origin, kd_origin)
+  pres_orig   = original_qp.right_hand_side - original_qp.constraint_matrix * x_base_orig
+  if kd_ori_norm == 0.0
+    restart_primal_solution .= base_primal_solution
+    return false, 0.0, base_residual_norm, base_residual_norm
+  end
+  
+  alpha       = dot(pres_orig, kd_origin) / kd_ori_norm 
+
+  affine_combination!(
+    candidate_primal,
+    base_primal_solution,
+    sampled_primal,
+    alpha,
+  )
+  project_primal!(candidate_primal, problem)
+
+  #candidate_residual = compute_primal_residual(problem, candidate_primal)
+  #candidate_residual = compute_dual_gradient(problem, candidate_primal)
+  #candidate_residual_norm = norm(candidate_residual)
+  candidate_residual_norm = unscaled_l2_primal_residual(
+    scaled_problem,
+    qp_cache,
+    termination_criteria,
+    candidate_primal,
+    base_dual_solution,
+    step_size,
+    primal_weight,
+  )
+
+  ratio = candidate_residual_norm / base_residual_norm
+
+  #if (ratio > 50) 
+  #  restart_primal_solution .= base_primal_solution
+  #  return false, 0.0, base_residual_norm, base_residual_norm
+  #end
+
+
+  restart_primal_solution .= candidate_primal
+  return true, alpha, base_residual_norm, candidate_residual_norm
+end
+
 
 """
 Attempts a damped uniform primal restart using a multiplicative line search
@@ -820,37 +1048,52 @@ function try_damped_uniform_primal_restart!(
     base_residual +
     restart_params.stochastic_restart_primal_residual_abs_tol
 
-  alpha = 1.0
-  gamma = restart_params.stochastic_restart_linesearch_gamma
-  alpha_min = restart_params.stochastic_restart_linesearch_alpha_min
+  # Raw scaled residual vector r_base = b - A x_base.
+  primal_residual = compute_dual_gradient(problem, base_primal_solution)
 
-  while alpha >= alpha_min
-    convex_combination!(
-      candidate_primal,
-      base_primal_solution,
-      sampled_primal,
-      alpha,
-    )
-    project_primal!(candidate_primal, problem)
+  direction = sampled_primal - base_primal_solution
+  k_diff = problem.constraint_matrix * direction
+  k_diff_norm_sq = dot(k_diff, k_diff)
 
-    candidate_residual = unscaled_l2_primal_residual(
-      scaled_problem,
-      qp_cache,
-      termination_criteria,
-      candidate_primal,
-      base_dual_solution,
-      step_size,
-      primal_weight,
-    )
-
-    if candidate_residual <= allowed_residual
-      restart_primal_solution .= candidate_primal
-      return true, alpha, base_residual, candidate_residual
-    end
-
-    alpha *= gamma
+  if k_diff_norm_sq == 0.0
+    restart_primal_solution .= base_primal_solution
+    return false, 0.0, base_residual, base_residual
   end
 
+  alpha = dot(primal_residual, k_diff) / k_diff_norm_sq
+
+  # If alpha is negative, the sampled direction is not useful.
+  if alpha <= 0.0
+    restart_primal_solution .= base_primal_solution
+    return false, alpha, base_residual, base_residual
+  end
+
+  # Keep the candidate between the base point and the sampled point.
+  alpha = min(alpha, 1.0)
+
+  convex_combination!(
+    candidate_primal,
+    base_primal_solution,
+    sampled_primal,
+    alpha,
+  )
+  project_primal!(candidate_primal, problem)
+  
+  candidate_residual = unscaled_l2_primal_residual(
+    scaled_problem,
+    qp_cache,
+    termination_criteria,
+    candidate_primal,
+    base_dual_solution,
+    step_size,
+    primal_weight,
+  )
+  if candidate_residual <= allowed_residual
+    restart_primal_solution .= candidate_primal
+    return true, alpha, base_residual, candidate_residual
+  end
+
+  restart_primal_solution .= base_primal_solution
   return false, 0.0, base_residual, base_residual
 end
 
@@ -1202,6 +1445,13 @@ function run_restart_scheme(
       step_size,
       primal_weight,
     )
+    distance_to_best = distance_to_best_restart_point(
+      current_primal_solution,
+      current_dual_solution,
+      last_restart_info,
+      primal_norm_params,
+      dual_norm_params,
+    )
     
     update_best_restart_point!(
       last_restart_info,
@@ -1218,13 +1468,27 @@ function run_restart_scheme(
       previous_dual_solution,
     )
 
-    distance_to_best = distance_to_best_restart_point(
+    #New merit function
+    new_merit_value = new_restart_merit(
+      scaled_problem,
+      qp_cache,
+      termination_criteria,
+      avg_primal_solution,
+      avg_dual_solution,
+      step_size,
+      primal_weight,
+      POINT_TYPE_AVERAGE_ITERATE,
+    )
+
+    weight_merit = weighted_restart_merit(
       current_primal_solution,
-      current_dual_solution,
-      last_restart_info,
+      previous_primal_solution,
+      current_dual_solution, 
+      previous_dual_solution,
       primal_norm_params,
       dual_norm_params,
-    )
+      )
+
 
     do_restart = should_do_stochastic_restart(
       merit_value, 
@@ -1292,6 +1556,119 @@ function run_restart_scheme(
       )
 
       return RESTART_CHOICE_WEIGHTED_AVERAGE_RESET
+      
+    elseif restart_params.stochastic_restart_action == STOCHASTIC_NEW
+    
+      proposed_primal_solution = copy(avg_primal_solution)
+    
+     # accepted_restart, accepted_alpha, base_residual, new_residual =
+     #   new_candidate!(
+     #     proposed_primal_solution,
+     #     avg_primal_solution,
+     #     avg_dual_solution,
+     #     scaled_problem,
+     #   )
+      
+     accepted_restart, accepted_alpha, base_residual, new_residual =
+     new_test_candidate!(
+        proposed_primal_solution,
+        avg_primal_solution,
+        avg_dual_solution,
+        scaled_problem,
+        qp_cache,
+        termination_criteria,
+        step_size,
+        primal_weight,
+        restart_params,
+      )
+
+
+      #New update for y
+      gamma = 0.85
+  
+      old_dual_residual = unscaled_l2_dual_residual(scaled_problem, 
+        qp_cache, 
+        termination_criteria, 
+        avg_primal_solution, 
+        avg_dual_solution, 
+        step_size, 
+        primal_weight
+      )
+
+
+      if (!accepted_restart)
+        current_primal_solution .= avg_primal_solution
+        current_dual_solution   .= avg_dual_solution
+
+        if verbosity >= 2
+          Printf.@printf(
+            " Restart not accepted -> Fallback to average\n")
+        end
+      else
+        current_primal_solution .= proposed_primal_solution
+        project_primal!(current_primal_solution, problem)
+
+        primal_residual = compute_dual_gradient(scaled_problem.scaled_qp, 
+          current_primal_solution) 
+        
+        #rd  = compute_primal_gradient(problem, current_primal_solution, avg_dual_solution)
+        
+        #gamma = 1.0 - dot(rd, problem.constraint_matrix' * primal_residual)/ 
+        #(step_size * primal_weight * 
+        #dot(problem.constraint_matrix'* primal_residual,
+        #problem.constraint_matrix'* primal_residual))
+        
+        current_dual_solution .= gamma * avg_dual_solution .+ (1-gamma) *  
+         (avg_dual_solution +  step_size*primal_weight .* primal_residual)
+        
+        # current_dual_solution   .= avg_dual_solution
+
+        new_dual_residual= unscaled_l2_dual_residual(
+          scaled_problem, 
+          qp_cache, 
+          termination_criteria, 
+          current_primal_solution, 
+          current_dual_solution, 
+          step_size, 
+          primal_weight
+        )
+
+        if verbosity >= 2
+          Printf.@printf(
+            "  New restart accepted with alpha %.2e | primal residual %.2e -> %.2e\n",
+            accepted_alpha,
+            base_residual,
+            new_residual,
+          )
+          Printf.@printf(
+            "  New Dual variable gamma %.2e | dual residual %.2e -> %.2e\n",
+            gamma,
+            old_dual_residual,
+            new_dual_residual,
+          )
+        end
+      end
+
+      project_primal!(current_primal_solution, problem)
+      project_dual!(current_dual_solution, problem)
+    
+      reset_solution_weighted_average(solution_weighted_avg)
+    
+      update_last_restart_info(
+        last_restart_info,
+        current_primal_solution,
+        current_dual_solution,
+        avg_primal_solution,
+        avg_dual_solution,
+        primal_norm_params,
+        dual_norm_params,
+        primal_weight,
+        nothing,
+        restart_length,
+      )
+    
+      return accepted_restart ? RESTART_CHOICE_WEIGHTED_AVERAGE_RESET :
+                                RESTART_CHOICE_RESTART_TO_AVERAGE
 
     elseif restart_params.stochastic_restart_action ==
       STOCHASTIC_DAMPED_UNIFORM_PRIMAL_BOUNDS
