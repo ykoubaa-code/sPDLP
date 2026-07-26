@@ -1453,6 +1453,8 @@ function sm_do_stochastic_restart(
 end
 
 
+## This is the main restart decision (it has better results)
+
 function stochastic_restart_decision(
   merit::Real,
   restart_length::Integer,
