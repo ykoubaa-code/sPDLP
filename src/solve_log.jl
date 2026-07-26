@@ -15,6 +15,9 @@
 # Defines the data structures used to record solution quality and what happened
 # on each iteration.
 
+
+using SparseArrays
+
 """
 RestartChoice specifies whether a restart was performed on a given iteration.
 
@@ -384,6 +387,121 @@ function initialize_performance_profile_stats(
   )
 end
 
+
+mutable struct ProblemFeatures
+  n::Int64
+  m::Int64
+  nnz::Int64
+  density::Float64
+
+  max_nonzeros_per_row::Int64
+  max_nonzeros_per_column::Int64
+  avg_nonzeros_per_row::Float64
+  avg_nonzeros_per_column::Float64
+
+  num_dense_rows::Int64
+  num_dense_columns::Int64
+  num_singleton_rows::Int64
+  num_singleton_columns::Int64
+
+  num_connected_components::Int64
+  largest_component_size::Int64
+end
+
+function ProblemFeatures()
+  return ProblemFeatures(
+    0, 0, 0, 0.0,
+    0, 0, 0.0, 0.0,
+    0, 0, 0, 0,
+    0, 0,
+  )
+end
+
+
+function compute_problem_features(problem::QuadraticProgrammingProblem)
+  A = sparse(problem.constraint_matrix)
+  m, n = size(A)
+  nnz_A = SparseArrays.nnz(A)
+  density = nnz_A / (m * n)
+
+  row_nnz = zeros(Int64, m)
+  col_nnz = zeros(Int64, n)
+
+  I, J, _ = SparseArrays.findnz(A)
+
+  for k in eachindex(I)
+    row_nnz[I[k]] += 1
+    col_nnz[J[k]] += 1
+  end
+
+  max_row = isempty(row_nnz) ? 0 : maximum(row_nnz)
+  max_col = isempty(col_nnz) ? 0 : maximum(col_nnz)
+
+  avg_row = m == 0 ? 0.0 : nnz_A / m
+  avg_col = n == 0 ? 0.0 : nnz_A / n
+
+  dense_row_threshold = max(10, Int(round(0.1 * n)))
+  dense_col_threshold = max(10, Int(round(0.1 * m)))
+
+  num_dense_rows = sum(row_nnz .>= dense_row_threshold)
+  num_dense_cols = sum(col_nnz .>= dense_col_threshold)
+
+  num_singleton_rows = sum(row_nnz .== 1)
+  num_singleton_cols = sum(col_nnz .== 1)
+
+  # Bipartite connected components.
+  parent = collect(1:(m + n))
+
+  function find_root!(parent, x)
+    while parent[x] != x
+      parent[x] = parent[parent[x]]
+      x = parent[x]
+    end
+    return x
+  end
+
+  function union!(parent, a, b)
+    ra = find_root!(parent, a)
+    rb = find_root!(parent, b)
+    if ra != rb
+      parent[rb] = ra
+    end
+  end
+
+  for k in eachindex(I)
+    union!(parent, I[k], m + J[k])
+  end
+
+  component_sizes = Dict{Int64,Int64}()
+  for v in 1:(m + n)
+    r = find_root!(parent, v)
+    component_sizes[r] = get(component_sizes, r, 0) + 1
+  end
+
+  num_components = length(component_sizes)
+  largest_component = isempty(component_sizes) ? 0 : maximum(values(component_sizes))
+
+  return ProblemFeatures(
+    n,
+    m,
+    nnz_A,
+    density,
+    max_row,
+    max_col,
+    avg_row,
+    avg_col,
+    num_dense_rows,
+    num_dense_cols,
+    num_singleton_rows,
+    num_singleton_cols,
+    num_components,
+    largest_component,
+  )
+end
+
+
+
+
 mutable struct SolveLog
   """
   The name of the optimization problem.
@@ -445,6 +563,9 @@ mutable struct SolveLog
     Data used later to build performance profiles across many instances.
   """
   performance_profile_stats::PerformanceProfileStats
+
+  problem_features::ProblemFeatures
+
 end
 
 function SolveLog()
@@ -459,6 +580,7 @@ function SolveLog()
     POINT_TYPE_UNSPECIFIED,
     IterationStats[],
     PerformanceProfileStats(),
+    ProblemFeatures(),
   )
 end
 
@@ -467,4 +589,5 @@ StructTypes.StructType(::Type{ConvergenceInformation}) = StructTypes.Mutable()
 StructTypes.StructType(::Type{InfeasibilityInformation}) = StructTypes.Mutable()
 StructTypes.StructType(::Type{IterationStats}) = StructTypes.Mutable()
 StructTypes.StructType(::Type{PerformanceProfileStats}) = StructTypes.Mutable()
+StructTypes.StructType(::Type{ProblemFeatures}) = StructTypes.Mutable()
 StructTypes.StructType(::Type{SolveLog}) = StructTypes.Mutable()

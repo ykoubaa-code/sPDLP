@@ -1033,6 +1033,7 @@ function optimize(
           POINT_TYPE_AVERAGE_ITERATE,
           iteration_stats,
           performance_profile_stats,
+          compute_problem_features(scaled_problem.scaled_qp),
         )
 
         open("performance_profile.json", "w") do io

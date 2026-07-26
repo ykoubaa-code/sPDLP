@@ -1,25 +1,31 @@
 import csv
+import json
 import subprocess
 from pathlib import Path
-import re
 from shutil import move
 
-instances_dir = Path("./benchmarking/mittelmann")
-#output_root = Path("./mitt_fixed_rate_output3")
-#output_root = Path("./mitt_no_gate_output3")
-#output_root = Path("./mitt_no_restart_output3")
-#output_root = Path("./mitt_thresh_output1")
-#output_root = Path("./mitt_small_rates_output1")
-#output_root = Path("./mitt_adaptive_normalized3")
-#output_root = Path("./mitt_0.01_thresh_0.003_rates_output1") 
-#output_root = Path("./mitt_0.01_thresh_0.03_rates_output1") 
-#output_root = Path("./mitt_new_stoch_output2")
-output_root = Path("./stoch7")
-
+instances_dir = Path("./benchmarking/mittelmann/")
+output_root = Path("./Average_raw/SM_full")
 csv_file = output_root / "performance_profiles.csv"
 
-#adaptive_normalized
 output_root.mkdir(exist_ok=True)
+
+feature_fields = [
+    "n",
+    "m",
+    "nnz",
+    "density",
+    "max_nonzeros_per_row",
+    "max_nonzeros_per_column",
+    "avg_nonzeros_per_row",
+    "avg_nonzeros_per_column",
+    "num_dense_rows",
+    "num_dense_columns",
+    "num_singleton_rows",
+    "num_singleton_columns",
+    "num_connected_components",
+    "largest_component_size",
+]
 
 rows = []
 
@@ -37,87 +43,100 @@ for instance in instances_dir.glob("*.mps.gz"):
         "--iteration_limit", "1000000",
         "--method", "pdhg",
         "--output_dir", str(out_dir),
-        "--restart_scheme", "adaptive_normalized_plus_stochastic",
-        "--stochastic_restart_threshold", "0.1",
-        "--stochastic_restart_probability_high", "0.07",
-        "--stochastic_restart_probability_low", "0.00003", 
-        "--stochastic_restart_action", "damped_uniform_primal_bounds",
+        "--restart_scheme", "stochastic_restart",
+        "--stochastic_restart_threshold", "0.003",
+        "--stochastic_restart_probability_high", "0.7",
+        "--stochastic_restart_probability_low", "0.0003",
+        "--stochastic_restart_action", "reset_momentum",
         "--verbosity", "3",
-        "--stochastic_restart_use_best_point_gate", "true",
+        "--stochastic_restart_use_best_point_gate", "false",
     ]
 
     print(f"Running {name}...")
     log_file = out_dir / "log.txt"
 
-    # Run solver
     with open(log_file, "w") as log:
         result = subprocess.run(cmd, stdout=log, stderr=subprocess.STDOUT)
 
     if result.returncode != 0:
-        rows.append({
+        row = {
             "instance": name,
             "target": "",
             "first_iteration_to_target": "",
             "first_time_to_target": "",
             "status": f"solver_failed_returncode_{result.returncode}",
-        })
+        }
+        row.update({field: "" for field in feature_fields})
+        rows.append(row)
         continue
 
-    # Move JSON if it exists in root (optional safety)
     root_json = Path("performance_profile.json")
+    json_path = out_dir / "performance_profile.json"
+
     if root_json.exists():
-        move(str(root_json), str(out_dir / "performance_profile.json"))
+        move(str(root_json), str(json_path))
 
-
-    # Move convergence score log if it exists in root
     root_score_log = Path("convergence_score_log.txt")
     if root_score_log.exists():
-        move(
-            str(root_score_log),
-            str(out_dir / f"{name}_stochastic_scores.txt")
-        )
+        move(str(root_score_log), str(out_dir / f"{name}_stochastic_scores.txt"))
 
-    # ----  PARSE LOG (MAIN FIX) ----
-    log_text = log_file.read_text(errors="ignore")
-
-    targets_match = re.search(r"gap targets = \[(.*?)\]", log_text)
-    iters_match = re.search(r"first iteration to target = \[(.*?)\]", log_text)
-    times_match = re.search(r"first time to target = \[(.*?)\]", log_text)
-
-    if targets_match and iters_match and times_match:
-        targets = [float(x.strip()) for x in targets_match.group(1).split(",")]
-        iterations = [int(x.strip()) for x in iters_match.group(1).split(",")]
-        times = [float(x.strip()) for x in times_match.group(1).split(",")]
-
-        for target, iteration, time in zip(targets, iterations, times):
-            rows.append({
-                "instance": name,
-                "target": target,
-                "first_iteration_to_target": iteration,
-                "first_time_to_target": time,
-                "status": "ok",
-            })
-    else:
-        rows.append({
+    if not json_path.exists():
+        row = {
             "instance": name,
             "target": "",
             "first_iteration_to_target": "",
             "first_time_to_target": "",
-            "status": "no_profile_found",
-        })
+            "status": "no_json_found",
+        }
+        row.update({field: "" for field in feature_fields})
+        rows.append(row)
+        continue
 
-# Save CSV
+    with open(json_path, "r") as f:
+        data = json.load(f)
+
+    profile = data.get("performance_profile_stats", {})
+    features = data.get("problem_features", {})
+
+    targets = profile.get("gap_targets", [])
+    iterations = profile.get("first_iteration_to_target", [])
+    times = profile.get("first_time_to_target", [])
+
+    if targets and iterations and times:
+        for target, iteration, time_value in zip(targets, iterations, times):
+            row = {
+                "instance": name,
+                "target": target,
+                "first_iteration_to_target": iteration,
+                "first_time_to_target": time_value,
+                "status": "ok",
+            }
+
+            for field in feature_fields:
+                row[field] = features.get(field, "")
+
+            rows.append(row)
+    else:
+        row = {
+            "instance": name,
+            "target": "",
+            "first_iteration_to_target": "",
+            "first_time_to_target": "",
+            "status": "no_profile_found_in_json",
+        }
+        row.update({field: features.get(field, "") for field in feature_fields})
+        rows.append(row)
+
+fieldnames = [
+    "instance",
+    "target",
+    "first_iteration_to_target",
+    "first_time_to_target",
+    "status",
+] + feature_fields
+
 with open(csv_file, "w", newline="") as f:
-    writer = csv.DictWriter(
-        f,
-        fieldnames=[
-            "instance",
-            "target",
-            "first_iteration_to_target",
-            "first_time_to_target",
-            "status",
-        ],
-    )
+    writer = csv.DictWriter(f, fieldnames=fieldnames)
     writer.writeheader()
     writer.writerows(rows)
 
