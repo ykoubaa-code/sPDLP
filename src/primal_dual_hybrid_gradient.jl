@@ -791,12 +791,26 @@ Solves a quadratic program using primal-dual hybrid gradient.
 
 # Returns
 A SaddlePointOutput struct containing the solution found.
+
+# Keyword arguments
+- `initial_primal_solution`, `initial_dual_solution`: optional warm-start
+  point, in the original (unscaled) problem's space. Default `nothing`
+  reproduces the previous zero-initialization behavior exactly.
+- `snapshot_at`, `snapshot_sink`: if both are given, pushes a
+  `(iteration, current_primal, current_dual, avg_primal, avg_dual)`
+  NamedTuple (unscaled) into `snapshot_sink` for each iteration in
+  `snapshot_at` that is actually evaluated. Snapshots are only captured on
+  evaluated iterations (see `termination_evaluation_frequency`); pass
+  `termination_evaluation_frequency = 1` to guarantee every requested
+  iteration is captured.
 """
 function optimize(
   params::PdhgParameters,
   original_problem::QuadraticProgrammingProblem;
   initial_primal_solution::Union{Nothing,AbstractVector{Float64}} = nothing,
   initial_dual_solution::Union{Nothing,AbstractVector{Float64}} = nothing,
+  snapshot_at::Union{Nothing,AbstractVector{Int64}} = nothing,
+  snapshot_sink::Union{Nothing,Vector} = nothing,
 )
   validate(original_problem)
   qp_cache = cached_quadratic_program_info(original_problem)
@@ -823,6 +837,7 @@ function optimize(
      length(initial_dual_solution) != dual_size
     error("initial_dual_solution has the wrong length")
   end
+  snapshot_at_set = snapshot_at === nothing ? nothing : Set(snapshot_at)
 
   # Warm-start points are supplied in the original (unscaled) problem's
   # space, matching what optimize() itself returns via
@@ -948,6 +963,22 @@ function optimize(
       else
         avg_primal_solution, avg_dual_solution =
           compute_average(solver_state.solution_weighted_avg)
+      end
+
+      if snapshot_sink !== nothing && iteration in snapshot_at_set
+        push!(
+          snapshot_sink,
+          (
+            iteration = iteration,
+            current_primal = solver_state.current_primal_solution ./
+                              scaled_problem.variable_rescaling,
+            current_dual = solver_state.current_dual_solution ./
+                            scaled_problem.constraint_rescaling,
+            avg_primal = avg_primal_solution ./
+                         scaled_problem.variable_rescaling,
+            avg_dual = avg_dual_solution ./ scaled_problem.constraint_rescaling,
+          ),
+        )
       end
 
       current_iteration_stats = evaluate_unscaled_iteration_stats(
