@@ -471,6 +471,16 @@ function parse_command_line()
     arg_type = Float64
     default = 1.0
         
+    "--seed"
+    help =
+      "Seed for the global RNG at the start of optimize(). Controls the " *
+      "adaptive step size power iteration and, for restart_scheme = " *
+      "stochastic_restart, the restart-probability draws. Previously " *
+      "hardcoded to 2; vary this across runs for independent stochastic " *
+      "restart realizations (e.g. multi-seed benchmarks, pilot draws)."
+    arg_type = Int64
+    default = 2
+
     "--stochastic_restart_threshold"
     help =
       "Threshold for the stochastic restart merit function. If the merit is " *
@@ -696,6 +706,7 @@ function main()
         termination_criteria,
         restart_params,
         step_size_policy_params,
+        parsed_args["seed"],
       )
     end
   else

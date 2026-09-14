@@ -42,6 +42,7 @@ function generate_primal_dual_hybrid_gradient_params(;
   stochastic_restart_linesearch_alpha_min = 1e-6,
   stochastic_restart_best_point_distance_threshold = 1e-2,
   stochastic_restart_use_best_point_gate = false,
+  seed = 2,
 )
   if step_size_policy == "malitsky-pock"
     step_size_policy_params = FirstOrderLp.MalitskyPockStepsizeParameters(
@@ -89,6 +90,7 @@ function generate_primal_dual_hybrid_gradient_params(;
     terminate_on_iteration_limit(iteration_limit),
     restart_params,
     step_size_policy_params,
+    seed,
   )
   return parameters
 end

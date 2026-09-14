@@ -199,6 +199,16 @@ struct PdhgParameters
     AdaptiveStepsizeParams,
     ConstantStepsizeParams,
   }
+
+  """
+  Seed for the global RNG at the start of optimize(). Controls both the
+  power-iteration starting vector (for the adaptive step size policy) and,
+  when restart_scheme = STOCHASTIC_RESTART, the restart-probability draws.
+  Fixed at 2 previously (hardcoded, unconfigurable); exposed here so that
+  repeated calls can use independent seeds, e.g. for multi-seed benchmark
+  runs or for drawing independent pilot restart points.
+  """
+  seed::Int64
 end
 
 """
@@ -784,7 +794,9 @@ A SaddlePointOutput struct containing the solution found.
 """
 function optimize(
   params::PdhgParameters,
-  original_problem::QuadraticProgrammingProblem,
+  original_problem::QuadraticProgrammingProblem;
+  initial_primal_solution::Union{Nothing,AbstractVector{Float64}} = nothing,
+  initial_dual_solution::Union{Nothing,AbstractVector{Float64}} = nothing,
 )
   validate(original_problem)
   qp_cache = cached_quadratic_program_info(original_problem)
@@ -795,7 +807,7 @@ function optimize(
     params.verbosity,
     original_problem,
   )
-  Random.seed!(2) 
+  Random.seed!(params.seed)
   problem = scaled_problem.scaled_qp
 
   primal_size = length(problem.variable_lower_bound)
@@ -803,15 +815,34 @@ function optimize(
   if params.primal_importance <= 0 || !isfinite(params.primal_importance)
     error("primal_importance must be positive and finite")
   end
+  if initial_primal_solution !== nothing &&
+     length(initial_primal_solution) != primal_size
+    error("initial_primal_solution has the wrong length")
+  end
+  if initial_dual_solution !== nothing &&
+     length(initial_dual_solution) != dual_size
+    error("initial_dual_solution has the wrong length")
+  end
+
+  # Warm-start points are supplied in the original (unscaled) problem's
+  # space, matching what optimize() itself returns via
+  # unscaled_saddle_point_output; convert to the scaled space the solver
+  # operates in internally.
+  start_primal =
+    initial_primal_solution === nothing ? zeros(primal_size) :
+    initial_primal_solution .* scaled_problem.variable_rescaling
+  start_dual =
+    initial_dual_solution === nothing ? zeros(dual_size) :
+    initial_dual_solution .* scaled_problem.constraint_rescaling
 
   # TODO: Correctly account for the number of kkt passes in
   # initialization
   solver_state = PdhgSolverState(
-    zeros(primal_size),  # current_primal_solution
-    zeros(dual_size),    # current_dual_solution
+    start_primal,         # current_primal_solution
+    start_dual,            # current_dual_solution
     zeros(primal_size),  # delta_primal
     zeros(dual_size),    # delta_dual
-    zeros(primal_size),  # current_dual_product
+    problem.constraint_matrix' * start_dual,  # current_dual_product
     initialize_solution_weighted_average(primal_size, dual_size),
     0.0,                 # step_size
     1.0,                 # primal_weight
