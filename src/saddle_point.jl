@@ -1380,8 +1380,7 @@ end
 Decides whether to trigger a stochastic restart based on a thresholded merit
 function. If the merit is above the threshold, use the high restart
 probability; otherwise use the low restart probability.
-
-
+"""
 function should_do_stochastic_restart(
   merit_value::Float64,
   restart_params::RestartParameters,
@@ -1393,10 +1392,12 @@ function should_do_stochastic_restart(
 
   return rand() <= restart_probability
 end
- 
 
-***** New Function ***** 
-
+"""
+Variant of `should_do_stochastic_restart` that additionally applies the
+optional best-point gate: if the current iterate is within
+`stochastic_restart_best_point_distance_threshold` of the best point seen so
+far, the low restart probability is used regardless of the merit.
 """
 function should_do_stochastic_restart(
   merit_value::Float64,

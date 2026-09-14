@@ -31,6 +31,16 @@ function generate_mirror_prox_params(;
   termination_evaluation_frequency = 5,
   use_approximate_localized_duality_gap = false,
   restart_to_current_metric = FirstOrderLp.GAP_OVER_DISTANCE_SQUARED,
+  stochastic_restart_threshold = 1.0,
+  stochastic_restart_probability_high = 1e-3,
+  stochastic_restart_probability_low = 0.0,
+  stochastic_restart_action = FirstOrderLp.STOCHASTIC_RESET_MOMENTUM,
+  stochastic_restart_primal_residual_rel_tol = 1.5,
+  stochastic_restart_primal_residual_abs_tol = 1e-6,
+  stochastic_restart_linesearch_gamma = 0.7,
+  stochastic_restart_linesearch_alpha_min = 1e-6,
+  stochastic_restart_best_point_distance_threshold = 1e-2,
+  stochastic_restart_use_best_point_gate = false,
 )
   restart_params = FirstOrderLp.construct_restart_parameters(
     restart_scheme,
@@ -41,6 +51,16 @@ function generate_mirror_prox_params(;
     necessary_reduction_for_restart,
     primal_weight_update_smoothing,
     use_approximate_localized_duality_gap,
+    stochastic_restart_threshold,
+    stochastic_restart_probability_high,
+    stochastic_restart_probability_low,
+    stochastic_restart_action,
+    stochastic_restart_primal_residual_rel_tol,
+    stochastic_restart_primal_residual_abs_tol,
+    stochastic_restart_linesearch_gamma,
+    stochastic_restart_linesearch_alpha_min,
+    stochastic_restart_best_point_distance_threshold,
+    stochastic_restart_use_best_point_gate,
   )
   parameters = FirstOrderLp.MirrorProxParameters(
     l_inf_ruiz_iterations,
