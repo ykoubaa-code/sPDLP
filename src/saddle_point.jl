@@ -756,6 +756,27 @@ function weighted_restart_merit(
   )
 end
 
+"""
+Normalizes a raw primal-dual displacement merit by the current iterate's own
+scale: m_k = displacement / (1 + ||z_k||_omega). This is the reduced progress
+state R_k of the paper's renewal/threshold analysis (Section 6), used by
+`should_do_stochastic_restart` to implement the two-level policy of Theorem 2 /
+Corollary 4.
+"""
+function normalize_restart_merit(
+  displacement_merit::Float64,
+  current_primal_solution::AbstractVector{Float64},
+  current_dual_solution::AbstractVector{Float64},
+  primal_norm_params::AbstractVector{Float64},
+  dual_norm_params::AbstractVector{Float64},
+)
+  current_norm = sqrt(
+    weighted_norm(current_primal_solution, primal_norm_params)^2 +
+    weighted_norm(current_dual_solution, dual_norm_params)^2,
+  )
+  return displacement_merit / (1.0 + current_norm)
+end
+
 function normalized_stochastic_merit!(
   last_restart_info::RestartInfo,
   merit_value::Float64,
@@ -1602,110 +1623,48 @@ function run_restart_scheme(
       verbosity, 
     )
 
-    merit_value = compute_restart_merit(
+    # Progress merit m_k = ||z_k - z_{k-1}||_omega / (1 + ||z_k||_omega): the
+    # normalized primal-dual displacement used as the reduced state in the
+    # paper's renewal/threshold analysis (Section 6). This is the only merit
+    # computation used by the default stochastic-restart policy; the older
+    # merit variants (compute_restart_merit, new_restart_merit,
+    # opt_restart_merit, normalized_stochastic_merit!) and the corresponding
+    # decision heuristics (stochastic_restart_decision, sm_do_stochastic_restart)
+    # are retained above for ablation purposes but are not on this path.
+    displacement_merit = weighted_restart_merit(
       current_primal_solution,
       previous_primal_solution,
       current_dual_solution,
       previous_dual_solution,
-    )
-
-    #New merit function
-    residual_merit_value = new_restart_merit(
-      scaled_problem,
-      qp_cache,
-      termination_criteria,
-      avg_primal_solution,
-      avg_dual_solution,
-      step_size,
-      primal_weight,
-      POINT_TYPE_AVERAGE_ITERATE,
-    )
-
-    weight_merit = weighted_restart_merit(
-      current_primal_solution,
-      previous_primal_solution,
-      current_dual_solution, 
-      previous_dual_solution,
       primal_norm_params,
       dual_norm_params,
-      )
-
-    initial_merit = initialize_stochastic_initial_merit!(
-      last_restart_info,
-      weight_merit,
     )
-    
-    merit_opt = opt_restart_merit(
+
+    progress_merit = normalize_restart_merit(
+      displacement_merit,
       current_primal_solution,
       current_dual_solution,
       primal_norm_params,
       dual_norm_params,
-      last_restart_info,
     )
-    normalized_weight_merit = normalized_stochastic_merit!(
-      last_restart_info,
-      weight_merit,
-    )
-    
-    #do_restart, probability_rate, phi_M, length_factor, tau_eff =
-    #sm_do_stochastic_restart(
-    #  weight_merit,
-    #  initial_merit,
-    #  restart_length,
-    #  restart_params.stochastic_restart_threshold,
-    #  restart_params.stochastic_restart_probability_high,
-    #  2000.0,
-    #)
-#
-    #if verbosity >= 2 && iterations_completed % 500 == 0
-    #  Printf.@printf(
-    #    "STOCH_CHECK iter=%d | restart_len=%d | M2=%.3e | M0=%.3e | phi=%.3e | len_factor=%.3e | tau_eff=%.3e | p=%.3e\n",
-    #    iterations_completed,
-    #    restart_length,
-    #    weight_merit,
-    #    initial_merit,
-    #    phi_M,
-    #    length_factor,
-    #    tau_eff,
-    #    probability_rate,
-    #  )
-    #end
-    #do_restart, probability_rate = should_do_stochastic_restart(
-    #  weight_merit, 
-    #  distance_to_best, 
-    #  restart_params,
-    #  verbosity,
-    #)
+
     restart_count_used = last_restart_info.stochastic_restart_count
 
-    restart_result = stochastic_restart_decision(
-      weight_merit,
-      restart_length,
-      restart_count_used;
-      p_max = restart_params.stochastic_restart_probability_high,
-      base_length = 200.0,
-    )
+    # Two-level threshold policy of Theorem 2 / Corollary 4:
+    # p_k = p_high if m_k > tau_merit, else p_low (fixed to 0 by default).
+    do_restart = should_do_stochastic_restart(progress_merit, restart_params)
 
-    if (!restart_result.do_restart)
+    if !do_restart
       return RESTART_CHOICE_NO_RESTART
     end
-    
 
     if verbosity >= 2
       Printf.@printf(
-        "Stochastic restart triggered with merit %.2e after %d iterations\n",
-        weight_merit,
-        restart_length,
-      )
-
-      Printf.@printf(
-        "STOCHASTIC RESTART CHECK | M=%.3e | L=%d | r=%d | h=%.3e | tau=%.3e | p=%.3e\n",
-        weight_merit,
+        "Stochastic restart triggered | merit=%.2e | tau=%.2e | restart_len=%d | r=%d\n",
+        progress_merit,
+        restart_params.stochastic_restart_threshold,
         restart_length,
         restart_count_used,
-        restart_result.length_factor,
-        restart_result.effective_length,
-        restart_result.probability,
       )
     end
 

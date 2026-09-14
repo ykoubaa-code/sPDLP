@@ -496,9 +496,12 @@ function parse_command_line()
     "--stochastic_restart_action"
     help =
       "Action taken when a stochastic restart is triggered. Supported " *
-      "options: {reset_momentum, uniform_primal_bounds, damped_uniform_primal_bounds}."
+      "options: {reset_momentum, uniform_primal_bounds, damped_uniform_primal_bounds}. " *
+      "reset_momentum (restart to the averaged iterate) is the default, " *
+      "theory-aligned restart destination; the uniform-box variants are " *
+      "retained only for the restart-destination ablation."
     arg_type = String
-    default = "damped_uniform_primal_bounds"
+    default = "reset_momentum"
 
     
     "--stochastic_restart_primal_residual_rel_tol"
@@ -538,11 +541,12 @@ function parse_command_line()
     default = 1e-2
 
     "--stochastic_restart_use_best_point_gate"
-    help = 
+    help =
     " If true, use the average iterate for the best-point score/distance logic." *
-    "If false, use the current iterate." 
+    "If false, use the current iterate. Not used by the default (unrouted) " *
+    "restart decision; disabled by default until experiments show it is needed."
     arg_type = Bool
-    default = true
+    default = false
   end
 
   return ArgParse.parse_args(arg_parse)
