@@ -199,6 +199,12 @@ struct PdhgParameters
     AdaptiveStepsizeParams,
     ConstantStepsizeParams,
   }
+
+  """
+  Seed for the RNG used by stochastic restarts (and any other randomized
+  behavior in the solver).
+  """
+  seed::Int64
 end
 
 """
@@ -795,7 +801,7 @@ function optimize(
     params.verbosity,
     original_problem,
   )
-  Random.seed!(2) 
+  Random.seed!(params.seed)
   problem = scaled_problem.scaled_qp
 
   primal_size = length(problem.variable_lower_bound)
@@ -1076,6 +1082,7 @@ function optimize(
         solver_state.primal_weight,
         params.verbosity,
         params.restart_params,
+        current_score,
       )
 
       if current_iteration_stats.restart_used != RESTART_CHOICE_NO_RESTART
@@ -1119,12 +1126,10 @@ function optimize(
           primal_weight_update_smoothing,
           params.verbosity,
         )
+      
         solver_state.ratio_step_sizes = 1.0
-      #end
-      #if current_iteration_stats.restart_used ==
-      #   RESTART_CHOICE_RESTART_TO_AVERAGE
         solver_state.current_dual_product =
-        problem.constraint_matrix' * solver_state.current_dual_solution
+          problem.constraint_matrix' * solver_state.current_dual_solution
       end
     end
 

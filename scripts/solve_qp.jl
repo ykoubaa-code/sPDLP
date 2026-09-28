@@ -310,8 +310,9 @@ function parse_command_line()
 
     "--restart_scheme"
     help =
-      "Supported steps: {no_restart, fixed_frequency, " *
-      "adaptive_normalized, adaptive_localized, adaptive_distance, stochastic_restart}. " *
+      "Supported schemes: {no_restart, fixed_frequency, " *
+      "adaptive_normalized, adaptive_localized, adaptive_distance, " *
+      "stochastic_restart_best_destination}. " *
       "See FirstOrderLp.RestartScheme enum for detailed documentation."
     arg_type = String
     default = "adaptive_normalized"
@@ -471,78 +472,43 @@ function parse_command_line()
     arg_type = Float64
     default = 1.0
         
-    "--stochastic_restart_threshold"
-    help =
-      "Threshold for the stochastic restart merit function. If the merit is " *
-      "above this threshold, the high restart probability is used; otherwise " *
-      "the low restart probability is used."
-    arg_type = Float64
-    default = 1.0
-
     "--stochastic_restart_probability_high"
     help =
-      "Restart probability used when the stochastic restart merit is above " *
-      "the threshold."
-    arg_type = Float64
-    default = 1e-3
-
-    "--stochastic_restart_probability_low"
-    help =
-      "Restart probability used when the stochastic restart merit is below " *
-      "or equal to the threshold."
-    arg_type = Float64
-    default = 0.0
-
-    "--stochastic_restart_action"
-    help =
-      "Action taken when a stochastic restart is triggered. Supported " *
-      "options: {reset_momentum, uniform_primal_bounds, damped_uniform_primal_bounds}."
-    arg_type = String
-    default = "damped_uniform_primal_bounds"
-
-    
-    "--stochastic_restart_primal_residual_rel_tol"
-    help =
-      "Relative tolerance used by damped stochastic restart. The primal " *
-      "residual norm after restart must be at most (1 + rel_tol) times the " *
-      "current primal residual norm, up to the absolute tolerance."
-    arg_type = Float64
-    default = 1.5
-
-    "--stochastic_restart_primal_residual_abs_tol"
-    help =
-      "Absolute tolerance used by damped stochastic restart."
-    arg_type = Float64
-    default = 1e-6
-
-    "--stochastic_restart_linesearch_gamma"
-    help =
-      "Multiplicative shrinkage factor gamma used in the damped stochastic " *
-      "restart line search. Must satisfy 0 < gamma < 1."
+      "Maximum restart probability p_max used by " *
+      "stochastic_restart_best_destination."
     arg_type = Float64
     default = 0.7
 
-    "--stochastic_restart_linesearch_alpha_min"
+    "--stochastic_restart_probability_low"
     help =
-      "Minimum alpha allowed in the damped stochastic restart line search. " *
-      "If alpha falls below this value, the damped restart is abandoned and " *
-      "the method falls back to restarting from the average point."
+      "Minimum restart probability p_min used by " *
+      "stochastic_restart_best_destination."
     arg_type = Float64
-    default = 1e-6
+    default = 0.0003
 
-    "--stochastic_restart_best_point_distance_threshold"
+    "--best_destination_reff_divisor"
     help =
-    " If the distance to the best-so-far point is below this threshold, use the" *
-    " low restart probability."
-    arg_type = Float64 
-    default = 1e-2
+      "Only used when --restart_scheme=stochastic_restart_best_destination. " *
+      "The raw restart count n is divided by this value (integer division) " *
+      "before being used in the restart-probability formula, so the " *
+      "exp2(r*0.6) suppression clock advances one step only every this-many " *
+      "actual restarts instead of every single one. Default of 1 reproduces " *
+      "the original behavior (r=n) exactly. Must be >= 1."
+    arg_type = Int64
+    default = 3
 
-    "--stochastic_restart_use_best_point_gate"
-    help = 
-    " If true, use the average iterate for the best-point score/distance logic." *
-    "If false, use the current iterate." 
-    arg_type = Bool
-    default = true
+    "--best_destination_near_convergence_multiple"
+    help =
+      "Only used when --restart_scheme=stochastic_restart_best_destination. " *
+      "Restarts are disabled when current_score <= this value * " *
+      "eps_optimal_relative."
+    arg_type = Float64
+    default = 2.5
+
+    "--seed"
+    help = "Seed for the RNG used by stochastic restarts."
+    arg_type = Int64
+    default = 2
   end
 
   return ArgParse.parse_args(arg_parse)
@@ -551,16 +517,16 @@ end
 function string_to_restart_scheme(restart_scheme::String)
   if restart_scheme == "no_restart"
     return FirstOrderLp.NO_RESTARTS
-  elseif restart_scheme == "adaptive_normalized"
-    return FirstOrderLp.ADAPTIVE_NORMALIZED
-  elseif restart_scheme == "adaptive_distance"
-    return FirstOrderLp.ADAPTIVE_DISTANCE
-  elseif restart_scheme == "adaptive_localized"
-    return FirstOrderLp.ADAPTIVE_LOCALIZED
-  elseif restart_scheme == "stochastic_restart"
-    return FirstOrderLp.STOCHASTIC_RESTART
   elseif restart_scheme == "fixed_frequency"
     return FirstOrderLp.FIXED_FREQUENCY
+  elseif restart_scheme == "adaptive_normalized"
+    return FirstOrderLp.ADAPTIVE_NORMALIZED
+  elseif restart_scheme == "adaptive_localized"
+    return FirstOrderLp.ADAPTIVE_LOCALIZED
+  elseif restart_scheme == "adaptive_distance"
+    return FirstOrderLp.ADAPTIVE_DISTANCE
+  elseif restart_scheme == "stochastic_restart_best_destination"
+    return FirstOrderLp.STOCHASTIC_RESTART_BEST_DESTINATION
   else
     error("Unknown restart scheme $(restart_scheme)")
   end
@@ -580,49 +546,31 @@ function string_to_restart_to_current_metric(restart_to_current_metric::String)
   end
 end
 
-function string_to_stochastic_restart_action(action::String)
-  if action == "reset_momentum"
-    return FirstOrderLp.STOCHASTIC_RESET_MOMENTUM
-  elseif action == "uniform_primal_bounds"
-    return FirstOrderLp.STOCHASTIC_UNIFORM_PRIMAL_BOUNDS
-  elseif action == "damped_uniform_primal_bounds"
-    return FirstOrderLp.STOCHASTIC_DAMPED_UNIFORM_PRIMAL_BOUNDS
-  elseif action == "stochastic_new"
-    return FirstOrderLp.STOCHASTIC_NEW
-  else
-    error("Unknown stochastic restart action $(action)")
-  end
-end
-
 
 function main()
   parsed_args = parse_command_line()
 
   if parsed_args["method"] == "mirror-prox" || parsed_args["method"] == "pdhg"
     restart_params = FirstOrderLp.construct_restart_parameters(
-      string_to_restart_scheme(parsed_args["restart_scheme"]),
-      string_to_restart_to_current_metric(
-        parsed_args["restart_to_current_metric"],
-      ),
-      parsed_args["restart_frequency"],
-      parsed_args["artificial_restart_threshold"],
-      parsed_args["sufficient_reduction_for_restart"],
-      parsed_args["necessary_reduction_for_restart"],
-      parsed_args["primal_weight_update_smoothing"],
-      parsed_args["use_approximate_localized_duality_gap"],
-      parsed_args["stochastic_restart_threshold"],
-      parsed_args["stochastic_restart_probability_high"],
-      parsed_args["stochastic_restart_probability_low"],
-      string_to_stochastic_restart_action(
-        parsed_args["stochastic_restart_action"],
-      ),
-      parsed_args["stochastic_restart_primal_residual_rel_tol"],
-      parsed_args["stochastic_restart_primal_residual_abs_tol"],
-      parsed_args["stochastic_restart_linesearch_gamma"],
-      parsed_args["stochastic_restart_linesearch_alpha_min"],
-      parsed_args["stochastic_restart_best_point_distance_threshold"],
-      parsed_args["stochastic_restart_use_best_point_gate"],
-    )
+    string_to_restart_scheme(
+      parsed_args["restart_scheme"],
+    ),
+    string_to_restart_to_current_metric(
+      parsed_args["restart_to_current_metric"],
+    ),
+    parsed_args["restart_frequency"],
+    parsed_args["artificial_restart_threshold"],
+    parsed_args["sufficient_reduction_for_restart"],
+    parsed_args["necessary_reduction_for_restart"],
+    parsed_args["primal_weight_update_smoothing"],
+    parsed_args["use_approximate_localized_duality_gap"],
+    parsed_args["stochastic_restart_probability_high"],
+    parsed_args["stochastic_restart_probability_low"];
+    best_destination_reff_divisor =
+      parsed_args["best_destination_reff_divisor"],
+    best_destination_near_convergence_multiple =
+      parsed_args["best_destination_near_convergence_multiple"],
+  )
 
     pock_chambolle_alpha = nothing
     if parsed_args["pock_chambolle_rescaling"]
@@ -692,6 +640,7 @@ function main()
         termination_criteria,
         restart_params,
         step_size_policy_params,
+        parsed_args["seed"],
       )
     end
   else

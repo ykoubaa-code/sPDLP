@@ -243,26 +243,6 @@ mutable struct RestartInfo
   """
   gap_reduction_ratio_last_trial::Float64
 
-  """
-  Best primal point seen so far.
-  """
-  best_primal_solution::Vector{Float64}
-  
-  """
-  Best dual point seen so far.
-  """
-  best_dual_solution::Vector{Float64}
-
-  """
-  Best score seen so far. Smaller is better.
-  """
-  best_score::Float64
-
-  """
-  Initial stochastic merit value used to normalize M2.
-  A value <= 0 means it has not been initialized yet.
-  """
-  stochastic_initial_merit::Float64
   "How many time a stochastic restart was performed"
   stochastic_restart_count::Int64
 end
@@ -280,11 +260,7 @@ function create_last_restart_info(
     0.0,
     0.0,
     1.0,
-   copy(primal_solution),
-   copy(dual_solution),
-   Inf,
-   0.0,
-   0
+    0,  # stochastic_restart_count
   )
 end
 
@@ -377,31 +353,18 @@ function compute_average(solution_weighted_avg::SolutionWeightedAverage)
 end
 
 """
-RestartScheme enum
+Restart schemes supported by PDLP.
 
-# Values:
-
--  `NO_RESTARTS`: No restarts are performed.
--  `FIXED_FREQUENCY`: does a restart every [restart_frequency]
-    iterations where [restart_frequency] is a user-specified number.
--  `ADAPTIVE_NORMALIZED`: a heuristic based on
-    the normalized duality gap to decide when to restart. The general idea is
-    is to demand some minimum decrease in the normalized duality gap if that is
-    achieved and if either (i) a large reduction in the normalized duality gap
-    occurs, or (ii) the normalized duality gap increases from one iteration to
-    the other then we restart.
--  `ADAPTIVE_LOCALIZED`: This option restarts when the potential
-    function defined by the localized duality gap divided by the restart length
-    falls by a factor of necessary_reduction_for_restart. See RestartParameters
-    for documentation for necessary_reduction_for_restart.
--  `ADAPTIVE_DISTANCE`: This option restarts when the potential
-    function defined by the distance traveled divided by the restart length
-    falls by a factor of necessary_reduction_for_restart.
-- `STOCHASTIC_RESTART` : This option restarts based on different restarting rates:
-    -Big restarting rate when far from solution.
-    -Small restarting rate when close to solution.
+- `NO_RESTARTS`: No restarts.
+- `FIXED_FREQUENCY`: Restart at a fixed frequency.
+- `ADAPTIVE_NORMALIZED`: Original PDLP adaptive-normalized restart.
+- `ADAPTIVE_LOCALIZED`: Original PDLP localized-duality-gap restart.
+- `ADAPTIVE_DISTANCE`: Original PDLP distance-based restart.
+- `STOCHASTIC_RESTART_BEST_DESTINATION`: Stochastic restart method used in
+  this work. When a restart fires, choose the lowest-KKT-score destination
+  among the current iterate, running average, and a random interpolation.
 """
-@enum RestartScheme NO_RESTARTS FIXED_FREQUENCY ADAPTIVE_NORMALIZED ADAPTIVE_LOCALIZED ADAPTIVE_DISTANCE STOCHASTIC_RESTART
+@enum RestartScheme NO_RESTARTS FIXED_FREQUENCY ADAPTIVE_NORMALIZED ADAPTIVE_LOCALIZED ADAPTIVE_DISTANCE STOCHASTIC_RESTART_BEST_DESTINATION
 
 """
 RestartToCurrentMetric enum
@@ -418,17 +381,6 @@ RestartToCurrentMetric enum
 
 @enum RestartToCurrentMetric NO_RESTART_TO_CURRENT GAP_OVER_DISTANCE GAP_OVER_DISTANCE_SQUARED
 
-"""
-StochasticRestartAction enum
-
-# Values:
-
-- `STOCHASTIC_RESET_MOMENTUM`: Keep the current iterate and reset only
-  averaging / momentum-related state.
-- `STOCHASTIC_UNIFORM_PRIMAL_BOUNDS`: Sample the primal variables uniformly
-  over their box bounds and reset the dual variables to zero.
-"""
-@enum StochasticRestartAction STOCHASTIC_RESET_MOMENTUM STOCHASTIC_UNIFORM_PRIMAL_BOUNDS STOCHASTIC_DAMPED_UNIFORM_PRIMAL_BOUNDS STOCHASTIC_NEW
 
 mutable struct RestartParameters
   """
@@ -442,116 +394,60 @@ mutable struct RestartParameters
   restart_to_current_metric::RestartToCurrentMetric
 
   """
-  If `restart_scheme` = `FIXED_FREQUENCY` then this number determines the
-  frequency that the algorithm is restarted.
+  If `restart_scheme` = `FIXED_FREQUENCY`, this determines the
+  restart frequency.
   """
   restart_frequency_if_fixed::Int64
 
   """
-  If in the past `artificial_restart_threshold` fraction of iterations no
-  restart has occurred then a restart will be artificially triggered. The value
-  should be between zero and one. Smaller values will have more frequent
-  artificial restarts than larger values.
+  If no restart has occurred for this fraction of the total iterations,
+  an artificial restart is triggered.
   """
   artificial_restart_threshold::Float64
 
   """
-  Only applies when `restart_scheme` = `ADAPTIVE`. It is the threshold
-  improvement in the quality of the current/average iterate compared with that
-  of the last restart that will trigger a restart. The value of this parameter
-  should be between zero and one. Smaller values make restarts less frequent,
-  larger values make restarts more frequent.
+  Sufficient reduction threshold used by the original adaptive
+  restart schemes.
   """
   sufficient_reduction_for_restart::Float64
 
   """
-  Only applies when `restart_scheme` = `ADAPTIVE`. It is the threshold
-  improvement in the quality of the current/average iterate compared with that
-  of the last restart that is neccessary for a restart to be triggered. If this
-  thrshold is met and the quality of the iterates appear to be getting worse
-  then a restart is triggered. The value of this parameter should be between
-  zero and one, and greater than sufficient_reduction_for_restart. Smaller
-  values make restarts less frequent, larger values make restarts more frequent.
+  Necessary reduction threshold used by the original adaptive
+  restart schemes.
   """
   necessary_reduction_for_restart::Float64
 
   """
-  Controls the exponential smoothing of log(primal_weight) when the primal
-  weight is updated (i.e., on every restart). Must be between 0.0 and 1.0
-  inclusive. At 0.0 the primal weight remains frozen at its initial value.
+  Smoothing parameter used when updating the primal weight.
   """
   primal_weight_update_smoothing::Float64
 
   """
-  Use an approximate localized duality gap for restart computations. The
-  approximate gap only enforces bounds on variables that are active at the
-  center point and objective.
+  Whether to use the approximate localized duality gap.
   """
   use_approximate_localized_duality_gap::Bool
 
   """
-  Threshold for the stochastic restart merit function.
-  If the merit is above this threshold, use the high restart probability,
-  otherwise use the low restart probability.
-  """
-  stochastic_restart_threshold::Float64
-
-  """
-  Restart probability used when the merit function is above the threshold.
+  Maximum stochastic restart probability p_max.
   """
   stochastic_restart_probability_high::Float64
 
   """
-  Restart probability used when the merit function is below or equal to the
-  threshold.
+  Minimum stochastic restart probability p_min.
   """
   stochastic_restart_probability_low::Float64
 
   """
-  Action to take when a stochastic restart is triggered.
+  Divisor applied to the number of previous stochastic restarts:
+      r = n ÷ best_destination_reff_divisor
   """
-  stochastic_restart_action::StochasticRestartAction
-
-
-  """
-  Relative tolerance allowed for the primal residual norm after a damped
-  stochastic restart.
-  """
-  stochastic_restart_primal_residual_rel_tol::Float64
+  best_destination_reff_divisor::Int64
 
   """
-  Absolute tolerance allowed for the primal residual norm after a damped
-  stochastic restart.
+  Multiplier used in the near-convergence cutoff.
   """
-  stochastic_restart_primal_residual_abs_tol::Float64
-  
-  """
-  Multiplicative shrinkage factor used in damped stochastic restart line search.
-  Must satisfy 0 < gamma < 1.
-  """
-  stochastic_restart_linesearch_gamma::Float64
-
-  """
-  Minimum alpha value allowed in damped stochastic restart line search.
-  If alpha falls below this value, the damped random restart is abandoned and
-  we fall back to a mild restart.
-  """
-  stochastic_restart_linesearch_alpha_min::Float64
-
-  """
-  If the distance to the best-so-far point is below this threshold, use the
-  low restart probability.
-  """
-  stochastic_restart_best_point_distance_threshold::Float64
-
-  """
-  If true, use the average iterate for the best-point score/distance logic.
-  If false, use the current iterate.
-  """
-  stochastic_restart_use_best_point_gate::Bool
+  best_destination_near_convergence_multiple::Float64
 end
-
-
 
 
 function construct_restart_parameters(
@@ -563,34 +459,42 @@ function construct_restart_parameters(
   necessary_reduction_for_restart::Float64,
   primal_weight_update_smoothing::Float64,
   use_approximate_localized_duality_gap::Bool,
-  stochastic_restart_threshold::Float64,
   stochastic_restart_probability_high::Float64,
-  stochastic_restart_probability_low::Float64,
-  stochastic_restart_action::StochasticRestartAction,
-  stochastic_restart_primal_residual_rel_tol::Float64,
-  stochastic_restart_primal_residual_abs_tol::Float64,
-  stochastic_restart_linesearch_gamma::Float64,
-  stochastic_restart_linesearch_alpha_min::Float64,
-  stochastic_restart_best_point_distance_threshold::Float64,
-  stochastic_restart_use_best_point_gate::Bool,
+  stochastic_restart_probability_low::Float64;
+  best_destination_reff_divisor::Int64 = 1,
+  best_destination_near_convergence_multiple::Float64 = 5.0,
 )
+
   @assert restart_frequency_if_fixed > 1
-  @assert 0.0 < artificial_restart_threshold <= 1.0
+
+  @assert 0.0 <
+          artificial_restart_threshold <=
+          1.0
+
   @assert 0.0 <
           sufficient_reduction_for_restart <=
           necessary_reduction_for_restart <=
           1.0
-  @assert 0.0 <= primal_weight_update_smoothing <= 1.0
-  @assert stochastic_restart_threshold >= 0.0
-  @assert 0.0 <= stochastic_restart_probability_low <= 1.0
-  @assert 0.0 <= stochastic_restart_probability_high <= 1.0
-  @assert stochastic_restart_probability_low <= stochastic_restart_probability_high
-  @assert stochastic_restart_primal_residual_rel_tol >= 0.0
-  @assert stochastic_restart_primal_residual_abs_tol >= 0.0
-  @assert 0.0 < stochastic_restart_linesearch_gamma < 1.0
-  @assert 0.0 < stochastic_restart_linesearch_alpha_min <= 1.0
-  @assert stochastic_restart_best_point_distance_threshold >= 0.0
-  
+
+  @assert 0.0 <=
+          primal_weight_update_smoothing <=
+          1.0
+
+  @assert 0.0 <=
+          stochastic_restart_probability_low <=
+          1.0
+
+  @assert 0.0 <=
+          stochastic_restart_probability_high <=
+          1.0
+
+  @assert stochastic_restart_probability_low <=
+          stochastic_restart_probability_high
+
+  @assert best_destination_reff_divisor >= 1
+
+  @assert best_destination_near_convergence_multiple >= 0.0
+
 
   return RestartParameters(
     restart_scheme,
@@ -601,20 +505,12 @@ function construct_restart_parameters(
     necessary_reduction_for_restart,
     primal_weight_update_smoothing,
     use_approximate_localized_duality_gap,
-    stochastic_restart_threshold,
     stochastic_restart_probability_high,
     stochastic_restart_probability_low,
-    stochastic_restart_action,
-    stochastic_restart_primal_residual_rel_tol,
-    stochastic_restart_primal_residual_abs_tol,
-    stochastic_restart_linesearch_gamma,
-    stochastic_restart_linesearch_alpha_min,
-    stochastic_restart_best_point_distance_threshold, 
-    stochastic_restart_use_best_point_gate,
+    best_destination_reff_divisor,
+    best_destination_near_convergence_multiple,
   )
 end
-
-
 
 function update_performance_profile_stats!(
   perf_stats::PerformanceProfileStats,
@@ -682,62 +578,6 @@ function restart_score(
 end
 
 
-function update_best_restart_point!(
-  last_restart_info::RestartInfo,
-  current_primal_solution::AbstractVector{Float64},
-  current_dual_solution::AbstractVector{Float64},
-  current_score::Float64,
-  verbosity::Int64,
-)
-
-  if current_score < last_restart_info.best_score 
-    last_restart_info.best_score = current_score
-    last_restart_info.best_primal_solution .= current_primal_solution
-    last_restart_info.best_dual_solution .= current_dual_solution
-    if verbosity >= 4
-      Printf.@printf(
-        "  Best primal and dual solution updated with a score =  %.2e\n",
-        current_score,
-      )
-    end
-  end
-end
-
-function distance_to_best_restart_point(
-  current_primal_solution::AbstractVector{Float64},
-  current_dual_solution::AbstractVector{Float64},
-  last_restart_info::RestartInfo,
-  primal_norm_params::AbstractVector{Float64},
-  dual_norm_params::AbstractVector{Float64},
-)
-  return sqrt(
-    weighted_norm(
-      current_primal_solution - last_restart_info.best_primal_solution,
-      primal_norm_params,
-    )^2 +
-    weighted_norm(
-      current_dual_solution - last_restart_info.best_dual_solution,
-      dual_norm_params,
-    )^2,
-  )
-end
-
-"""
-Computes a cheap merit function for stochastic restart based on iterate changes.
-This quantity is inexpensive to evaluate and does not require knowing the
-optimizer or computing the objective value.
-"""
-function compute_restart_merit(
-  current_primal_solution::AbstractVector{Float64},
-  previous_primal_solution::AbstractVector{Float64},
-  current_dual_solution::AbstractVector{Float64},
-  previous_dual_solution::AbstractVector{Float64},
-)
-  return norm(current_primal_solution - previous_primal_solution) +
-        norm(current_dual_solution - previous_dual_solution)
-end
-
-
 function weighted_restart_merit(
   current_primal_solution::AbstractVector{Float64},
   previous_primal_solution::AbstractVector{Float64},
@@ -748,414 +588,10 @@ function weighted_restart_merit(
 )
   delta_primal = current_primal_solution - previous_primal_solution
   delta_dual = current_dual_solution - previous_dual_solution
-  primal_size   = length(current_primal_solution)
-  dual_size     = length(current_dual_solution)
   return sqrt(
     weighted_norm(delta_primal, primal_norm_params)^2  +
     weighted_norm(delta_dual, dual_norm_params)^2 
   )
-end
-
-function normalized_stochastic_merit!(
-  last_restart_info::RestartInfo,
-  merit_value::Float64,
-)
-  merit_floor = 1e-12
-
-  # Initialize M_initial only once, using the first positive merit value.
-  if last_restart_info.stochastic_initial_merit <= merit_floor &&
-     merit_value > merit_floor
-    last_restart_info.stochastic_initial_merit = merit_value
-  end
-
-  # If not initialized yet, return raw merit.
-  if last_restart_info.stochastic_initial_merit <= merit_floor
-    return merit_value
-  end
-
-  return merit_value / last_restart_info.stochastic_initial_merit
-end
-
-
-function initialize_stochastic_initial_merit!(
-  last_restart_info::RestartInfo,
-  raw_merit::Float64,
-)
-  merit_floor = 1e-16
-
-  if last_restart_info.stochastic_initial_merit <= merit_floor &&
-     raw_merit > merit_floor
-    last_restart_info.stochastic_initial_merit = raw_merit
-  end
-
-  return last_restart_info.stochastic_initial_merit
-end
-
-function opt_restart_merit(
-  current_primal_solution::AbstractVector{Float64},
-  current_dual_solution::AbstractVector{Float64},
-  primal_norm_params::AbstractVector{Float64},
-  dual_norm_params::AbstractVector{Float64},
-  last_restart_info::RestartInfo,
-)
-  delta_primal  = current_primal_solution - last_restart_info.primal_solution
-  delta_dual    = current_dual_solution - last_restart_info.dual_solution
-  primal_size   = length(current_primal_solution)
-  dual_size     = length(current_dual_solution) 
-  return sqrt(
-    weighted_norm(delta_primal, primal_norm_params)^2 /primal_size +
-    weighted_norm(delta_dual, dual_norm_params)^2 /dual_size 
-  )
-end
-
-
-function new_restart_merit(
-  scaled_problem::ScaledQpProblem,
-  qp_cache,
-  termination_criteria,
-  primal_solution::AbstractVector{Float64},
-  dual_solution::AbstractVector{Float64},
-  step_size::Float64,
-  primal_weight::Float64,
-  point_type::PointType,
-)
-  stats = evaluate_unscaled_iteration_stats(
-    scaled_problem,
-    qp_cache,
-    termination_criteria,
-    true,
-    primal_solution,
-    dual_solution,
-    1,
-    0.0,
-    0.0,
-    termination_criteria.eps_optimal_absolute,
-    termination_criteria.eps_optimal_relative,
-    step_size,
-    primal_weight,
-    point_type,
-  )
-
-  ci = stats.convergence_information[1]
-
-  return max(
-    ci.relative_l2_primal_residual,
-    ci.relative_l2_dual_residual,
-    ci.relative_optimality_gap,
-  )
-end
-
-
-"""
-Samples a primal restart point uniformly over the variable bounds.
-If a variable has non-finite bounds, fall back to the current value.
-"""
-function sample_uniform_primal_restart!(
-  primal_solution::AbstractVector{Float64},
-  problem::QuadraticProgrammingProblem,
-  fallback_primal_solution::AbstractVector{Float64},
-)
-  for i in eachindex(primal_solution)
-    lb = problem.variable_lower_bound[i]
-    ub = problem.variable_upper_bound[i]
-
-    if isfinite(lb) && isfinite(ub) && lb <= ub
-      primal_solution[i] = rand() * (ub - lb) + lb
-    else
-      primal_solution[i] = fallback_primal_solution[i]
-    end
-  end
-end
-
-"""
-Computes the l2 norm of the primal residual b - A x.
-"""
-function primal_residual_norm(
-  problem::QuadraticProgrammingProblem,
-  primal_solution::AbstractVector{Float64},
-)
-  return norm(compute_dual_gradient(problem, primal_solution))
-end
-
-"""
-Computes the same unscaled L2 primal residual that is shown in the iteration
-statistics table.
-"""
-function unscaled_l2_primal_residual(
-  scaled_problem::ScaledQpProblem,
-  qp_cache,
-  termination_criteria,
-  primal_solution::AbstractVector{Float64},
-  dual_solution::AbstractVector{Float64},
-  step_size::Float64,
-  primal_weight::Float64,
-)
-  stats = evaluate_unscaled_iteration_stats(
-    scaled_problem,
-    qp_cache,
-    termination_criteria,
-    true,   # record_iteration_stats
-    primal_solution,
-    dual_solution,
-    1,      # dummy iteration index
-    0.0,    # dummy time
-    0.0,    # dummy kkt count
-    termination_criteria.eps_optimal_absolute,
-    termination_criteria.eps_optimal_relative,
-    step_size,
-    primal_weight,
-    POINT_TYPE_CURRENT_ITERATE,
-  )
-
-  return stats.convergence_information[1].l2_primal_residual
-end
-
-"""
-Computes the same unscaled L2 dual residual that is shown in the iteration
-statistics table.
-"""
-function unscaled_l2_dual_residual(
-  scaled_problem::ScaledQpProblem,
-  qp_cache,
-  termination_criteria,
-  primal_solution::AbstractVector{Float64},
-  dual_solution::AbstractVector{Float64},
-  step_size::Float64,
-  primal_weight::Float64,
-)
-  stats = evaluate_unscaled_iteration_stats(
-    scaled_problem,
-    qp_cache,
-    termination_criteria,
-    true,   # record_iteration_stats
-    primal_solution,
-    dual_solution,
-    1,      # dummy iteration index
-    0.0,    # dummy time
-    0.0,    # dummy kkt count
-    termination_criteria.eps_optimal_absolute,
-    termination_criteria.eps_optimal_relative,
-    step_size,
-    primal_weight,
-    POINT_TYPE_CURRENT_ITERATE,
-  )
-
-  return stats.convergence_information[1].l2_dual_residual
-end
-
-"""
-Forms the convex combination (1 - alpha) * current + alpha * sampled.
-"""
-function convex_combination!(
-  output::AbstractVector{Float64},
-  current_point::AbstractVector{Float64},
-  sampled_point::AbstractVector{Float64},
-  alpha::Float64,
-)
-  @assert 0.0 <= alpha <= 1.0
-  output .= (1-alpha)*current_point + alpha*sampled_point
-end
-
-
-
-function affine_combination!(
-  output::AbstractVector{Float64},
-  base_point::AbstractVector{Float64},
-  sampled_point::AbstractVector{Float64},
-  alpha::Float64,
-)
-  output .= base_point .+ alpha .* (sampled_point .- base_point)
-end
-
-#To test
-
-function new_test_candidate!(
-  restart_primal_solution::AbstractVector{Float64},
-  base_primal_solution::AbstractVector{Float64},
-  base_dual_solution::AbstractVector{Float64},
-  scaled_problem::ScaledQpProblem,
-  qp_cache,
-  termination_criteria,
-  step_size::Float64,
-  primal_weight::Float64,
-  restart_params::RestartParameters,
-)
-  problem = scaled_problem.scaled_qp
-
-  sampled_primal = copy(base_primal_solution)
-  candidate_primal = similar(base_primal_solution)
-
-  sample_uniform_primal_restart!(
-    sampled_primal,
-    problem,
-    base_primal_solution,
-  )
-
-  base_residual_norm = unscaled_l2_primal_residual(
-    scaled_problem,
-    qp_cache,
-    termination_criteria,
-    base_primal_solution,
-    base_dual_solution,
-    step_size,
-    primal_weight,
-  )
-  original_qp = scaled_problem.original_qp
-
-    
-  #Unscaled problem: 
-  direction = sampled_primal - base_primal_solution
-  orig_direc  = direction ./ scaled_problem.variable_rescaling
-  x_base_orig = base_primal_solution ./ scaled_problem.variable_rescaling 
-  kd_origin   = original_qp.constraint_matrix *  orig_direc
-  kd_ori_norm = dot(kd_origin, kd_origin)
-  pres_orig   = original_qp.right_hand_side - original_qp.constraint_matrix * x_base_orig
-  
-  if kd_ori_norm == 0.0
-    restart_primal_solution .= base_primal_solution
-    return false, 0.0, base_residual_norm, base_residual_norm
-  end
-  
-  alpha = dot(pres_orig, kd_origin) / kd_ori_norm 
-
-  affine_combination!(
-    candidate_primal,
-    base_primal_solution,
-    sampled_primal,
-    alpha,
-  )
-  project_primal!(candidate_primal, problem)
-
-  #candidate_residual = compute_primal_residual(problem, candidate_primal)
-  #candidate_residual = compute_dual_gradient(problem, candidate_primal)
-  #candidate_residual_norm = norm(candidate_residual)
-  candidate_residual_norm = unscaled_l2_primal_residual(
-    scaled_problem,
-    qp_cache,
-    termination_criteria,
-    candidate_primal,
-    base_dual_solution,
-    step_size,
-    primal_weight,
-  )
-
-  ratio = candidate_residual_norm / max(base_residual_norm, eps())
-  if (ratio > 1.05) 
-    restart_primal_solution .= base_primal_solution
-    return false, 0.0, base_residual_norm, base_residual_norm
-  end
-
-  restart_primal_solution .= candidate_primal
-  return true, alpha, base_residual_norm, candidate_residual_norm
-end
-
-
-"""
-Attempts a damped uniform primal restart using a multiplicative line search
-on alpha.
-
-A random primal point is sampled uniformly over the bounds. Starting from
-alpha = 1.0, we test convex combinations between the current primal point and
-the sampled point. If the primal residual norm stays within tolerance, the
-candidate is accepted. Otherwise alpha is shrunk by multiplying by gamma.
-
-Returns a tuple:
-- accepted::Bool
-- accepted_alpha::Float64
-
-On success, current_primal_solution is overwritten with the accepted point.
-On failure, current_primal_solution is left unchanged.
-"""
-
-"""
-Attempts a damped uniform primal restart using a multiplicative line search
-on alpha, but accepts/rejects using the same unscaled L2 primal residual
-metric as the iteration statistics table.
-"""
-function try_damped_uniform_primal_restart!(
-  restart_primal_solution::AbstractVector{Float64},
-  base_primal_solution::AbstractVector{Float64},
-  base_dual_solution::AbstractVector{Float64},
-  scaled_problem::ScaledQpProblem,
-  qp_cache,
-  termination_criteria,
-  step_size::Float64,
-  primal_weight::Float64,
-  restart_params::RestartParameters,
-)
-  problem = scaled_problem.scaled_qp
-
-  sampled_primal = copy(base_primal_solution)
-  candidate_primal = similar(base_primal_solution)
-
-  sample_uniform_primal_restart!(
-    sampled_primal,
-    problem,
-    base_primal_solution,
-  )
-
-  base_residual = unscaled_l2_primal_residual(
-    scaled_problem,
-    qp_cache,
-    termination_criteria,
-    base_primal_solution,
-    base_dual_solution,
-    step_size,
-    primal_weight,
-  )
-
-  allowed_residual =
-    (1.0 + restart_params.stochastic_restart_primal_residual_rel_tol) *
-    base_residual +
-    restart_params.stochastic_restart_primal_residual_abs_tol
-
-  # Raw scaled residual vector r_base = b - A x_base.
-  primal_residual = compute_dual_gradient(problem, base_primal_solution)
-
-  direction = sampled_primal - base_primal_solution
-  k_diff = problem.constraint_matrix * direction
-  k_diff_norm_sq = dot(k_diff, k_diff)
-
-  if k_diff_norm_sq == 0.0
-    restart_primal_solution .= base_primal_solution
-    return false, 0.0, base_residual, base_residual
-  end
-
-  alpha = dot(primal_residual, k_diff) / k_diff_norm_sq
-
-  # If alpha is negative, the sampled direction is not useful.
-  if alpha <= 0.0
-    restart_primal_solution .= base_primal_solution
-    return false, alpha, base_residual, base_residual
-  end
-
-  # Keep the candidate between the base point and the sampled point.
-  alpha = min(alpha, 1.0)
-
-  convex_combination!(
-    candidate_primal,
-    base_primal_solution,
-    sampled_primal,
-    alpha,
-  )
-  project_primal!(candidate_primal, problem)
-  
-  candidate_residual = unscaled_l2_primal_residual(
-    scaled_problem,
-    qp_cache,
-    termination_criteria,
-    candidate_primal,
-    base_dual_solution,
-    step_size,
-    primal_weight,
-  )
-  if candidate_residual <= allowed_residual
-    restart_primal_solution .= candidate_primal
-    return true, alpha, base_residual, candidate_residual
-  end
-
-  restart_primal_solution .= base_primal_solution
-  return false, 0.0, base_residual, base_residual
 end
 
 function compute_localized_duality_gaps(
@@ -1376,91 +812,17 @@ function should_do_distance_based_adaptive_restart(
   return do_restart
 end
 
-"""
-Decides whether to trigger a stochastic restart based on a thresholded merit
-function. If the merit is above the threshold, use the high restart
-probability; otherwise use the low restart probability.
-
-
-function should_do_stochastic_restart(
-  merit_value::Float64,
-  restart_params::RestartParameters,
-)
-  restart_probability =
-    merit_value > restart_params.stochastic_restart_threshold ?
-    restart_params.stochastic_restart_probability_high :
-    restart_params.stochastic_restart_probability_low
-
-  return rand() <= restart_probability
-end
- 
-
-***** New Function ***** 
 
 """
-function should_do_stochastic_restart(
-  merit_value::Float64,
-  distance_to_best::Float64,
-  restart_params::RestartParameters,
-  verbosity::Int64,
-)
-  restart_probability =
-    merit_value > restart_params.stochastic_restart_threshold ?
-    restart_params.stochastic_restart_probability_high :
-    restart_params.stochastic_restart_probability_low
-
-  if restart_params.stochastic_restart_use_best_point_gate &&
-   distance_to_best <= restart_params.stochastic_restart_best_point_distance_threshold
-    
-    restart_probability = restart_params.stochastic_restart_probability_low
-    if verbosity >= 4
-      Printf.@printf(
-        "  Stochastic restart probability decreased to %.2e\n",
-        restart_probability,
-      )
-    end
-  end
-
-  return rand() <= restart_probability, restart_probability
-end
-
-function sm_do_stochastic_restart(
-  merit_value::Float64,
-  initial_merit::Float64,
-  restart_length::Int64,
-  theta::Float64 = 0.003,
-  p_max::Float64 = 0.05,
-  tau::Float64 = 2000.0,
-)
-  M = max(merit_value, 0.0)
-  M0 = max(initial_merit, 1e-16)
-  L = max(Float64(restart_length), 0.0)
-
-  lambda = 0.6
-
-  merit_factor = M
-  phi_M = 1.0 - exp(-merit_factor)
-
-  tau_eff = tau * (1.0 + phi_M)
-  length_factor = L / (L + tau_eff)
-
-  restart_probability =
-    1.0 - exp(-lambda * phi_M * length_factor)
-
-  do_restart = rand() <= restart_probability
-
-  return do_restart, restart_probability, phi_M, length_factor, tau_eff
-end
-
-
-## This is the main restart decision (it has better results)
-
+Computes the stochastic restart probability and samples the restart decision.
+"""
 function stochastic_restart_decision(
   merit::Real,
   restart_length::Integer,
   restart_count::Integer;
   p_max::Float64 = 0.07,
   base_length::Float64 = 200.0,
+  p_min::Float64 = 0.0003,
 )
   M = max(Float64(merit), 0.0)
   L = max(Float64(restart_length), 0.0)
@@ -1486,7 +848,7 @@ function stochastic_restart_decision(
       (1.0 - merit_factor) * length_factor
     )
 
-  restart_probability = max(-expm1(-c * activation), 0.0003)
+  restart_probability = max(-expm1(-c * activation), p_min)
 
   do_restart = rand() < restart_probability
 
@@ -1555,6 +917,7 @@ function run_restart_scheme(
   primal_weight::Float64,
   verbosity::Int64,
   restart_params::RestartParameters,
+  current_score::Float64,
 )
 
   problem = scaled_problem.scaled_qp
@@ -1573,43 +936,96 @@ function run_restart_scheme(
   artificial_restart = false
   do_restart = false
 
-  if restart_params.restart_scheme == STOCHASTIC_RESTART
 
-    
-    current_score = restart_score(
-      scaled_problem,
-      qp_cache,
-      termination_criteria,
-      current_primal_solution,
-      current_dual_solution,
-      step_size,
-      primal_weight,
-    )
-    distance_to_best = distance_to_best_restart_point(
-      current_primal_solution,
-      current_dual_solution,
-      last_restart_info,
-      primal_norm_params,
-      dual_norm_params,
-    )
-    
-    update_best_restart_point!(
-      last_restart_info,
-      current_primal_solution,
-      current_dual_solution,
-      current_score,
-      verbosity, 
-    )
+if restart_params.restart_scheme == STOCHASTIC_RESTART_BEST_DESTINATION
 
-    merit_value = compute_restart_merit(
+    # ------------------------------------------------------------
+    # 1. Near-convergence cutoff
+    # ------------------------------------------------------------
+
+    near_convergence_multiple =
+      restart_params.best_destination_near_convergence_multiple
+
+    if current_score <=
+       near_convergence_multiple *
+       termination_criteria.eps_optimal_relative
+
+      return RESTART_CHOICE_NO_RESTART
+    end
+
+
+    # ------------------------------------------------------------
+    # 2. Compute restart merit M_k
+    # ------------------------------------------------------------
+
+    weight_merit = weighted_restart_merit(
       current_primal_solution,
       previous_primal_solution,
       current_dual_solution,
       previous_dual_solution,
+      primal_norm_params,
+      dual_norm_params,
     )
 
-    #New merit function
-    residual_merit_value = new_restart_merit(
+
+    # ------------------------------------------------------------
+    # 3. Effective restart count
+    #
+    # For your experiment:
+    #     divisor = 3
+    #
+    # Therefore:
+    #     r = n ÷ 3
+    # ------------------------------------------------------------
+
+    raw_restart_count =
+      last_restart_info.stochastic_restart_count
+
+    restart_count_used =
+      raw_restart_count ÷
+      restart_params.best_destination_reff_divisor
+
+
+    # ------------------------------------------------------------
+    # 4. Compute restart probability p_k
+    #
+    # Your script supplies:
+    #     p_max = 0.7
+    #     p_min = 0.003
+    #
+    # base_length = 200.0
+    # ------------------------------------------------------------
+
+    restart_result = stochastic_restart_decision(
+      weight_merit,
+      restart_length,
+      restart_count_used;
+      p_max =
+        restart_params.stochastic_restart_probability_high,
+      base_length = 200.0,
+      p_min =
+        restart_params.stochastic_restart_probability_low,
+    )
+
+
+    # ------------------------------------------------------------
+    # 5. Bernoulli restart decision
+    # ------------------------------------------------------------
+
+    if !restart_result.do_restart
+      return RESTART_CHOICE_NO_RESTART
+    end
+
+
+    # ------------------------------------------------------------
+    # 6. Evaluate the three restart destinations
+    #
+    #     average
+    #     current
+    #     random interpolation
+    # ------------------------------------------------------------
+
+    score_avg = restart_score(
       scaled_problem,
       qp_cache,
       termination_criteria,
@@ -1617,333 +1033,109 @@ function run_restart_scheme(
       avg_dual_solution,
       step_size,
       primal_weight,
-      POINT_TYPE_AVERAGE_ITERATE,
     )
 
-    weight_merit = weighted_restart_merit(
+
+    score_current = restart_score(
+      scaled_problem,
+      qp_cache,
+      termination_criteria,
       current_primal_solution,
-      previous_primal_solution,
-      current_dual_solution, 
-      previous_dual_solution,
-      primal_norm_params,
-      dual_norm_params,
-      )
-
-    initial_merit = initialize_stochastic_initial_merit!(
-      last_restart_info,
-      weight_merit,
+      current_dual_solution,
+      step_size,
+      primal_weight,
     )
-    
-    merit_opt = opt_restart_merit(
+
+
+    theta = rand()
+
+    interp_primal =
+      theta .* avg_primal_solution .+
+      (1.0 - theta) .* current_primal_solution
+
+    interp_dual =
+      theta .* avg_dual_solution .+
+      (1.0 - theta) .* current_dual_solution
+
+
+    score_interp = restart_score(
+      scaled_problem,
+      qp_cache,
+      termination_criteria,
+      interp_primal,
+      interp_dual,
+      step_size,
+      primal_weight,
+    )
+
+
+    # ------------------------------------------------------------
+    # 7. Pick destination with smallest KKT score
+    # ------------------------------------------------------------
+
+    best_choice = argmin([
+      score_avg,
+      score_current,
+      score_interp,
+    ])
+
+
+    # ------------------------------------------------------------
+    # 8. Move to selected destination
+    # ------------------------------------------------------------
+
+    if best_choice == 1
+
+      # Average iterate
+      current_primal_solution .= avg_primal_solution
+      current_dual_solution .= avg_dual_solution
+
+    elseif best_choice == 3
+
+      # Random interpolation
+      current_primal_solution .= interp_primal
+      current_dual_solution .= interp_dual
+
+    end
+
+    # If best_choice == 2:
+    # current iterate is already selected, so nothing needs to be changed.
+
+
+    # ------------------------------------------------------------
+    # 9. Reset running average
+    # ------------------------------------------------------------
+
+    reset_solution_weighted_average(
+      solution_weighted_avg
+    )
+
+
+    # ------------------------------------------------------------
+    # 10. Update restart information
+    # ------------------------------------------------------------
+
+    update_last_restart_info(
+      last_restart_info,
+      current_primal_solution,
+      current_dual_solution,
       current_primal_solution,
       current_dual_solution,
       primal_norm_params,
       dual_norm_params,
-      last_restart_info,
-    )
-    normalized_weight_merit = normalized_stochastic_merit!(
-      last_restart_info,
-      weight_merit,
-    )
-    
-    #do_restart, probability_rate, phi_M, length_factor, tau_eff =
-    #sm_do_stochastic_restart(
-    #  weight_merit,
-    #  initial_merit,
-    #  restart_length,
-    #  restart_params.stochastic_restart_threshold,
-    #  restart_params.stochastic_restart_probability_high,
-    #  2000.0,
-    #)
-#
-    #if verbosity >= 2 && iterations_completed % 500 == 0
-    #  Printf.@printf(
-    #    "STOCH_CHECK iter=%d | restart_len=%d | M2=%.3e | M0=%.3e | phi=%.3e | len_factor=%.3e | tau_eff=%.3e | p=%.3e\n",
-    #    iterations_completed,
-    #    restart_length,
-    #    weight_merit,
-    #    initial_merit,
-    #    phi_M,
-    #    length_factor,
-    #    tau_eff,
-    #    probability_rate,
-    #  )
-    #end
-    #do_restart, probability_rate = should_do_stochastic_restart(
-    #  weight_merit, 
-    #  distance_to_best, 
-    #  restart_params,
-    #  verbosity,
-    #)
-    restart_count_used = last_restart_info.stochastic_restart_count
-
-    restart_result = stochastic_restart_decision(
-      weight_merit,
+      primal_weight,
+      nothing,
       restart_length,
-      restart_count_used;
-      p_max = restart_params.stochastic_restart_probability_high,
-      base_length = 200.0,
     )
 
-    if (!restart_result.do_restart)
-      return RESTART_CHOICE_NO_RESTART
-    end
-    
 
-    if verbosity >= 2
-      Printf.@printf(
-        "Stochastic restart triggered with merit %.2e after %d iterations\n",
-        weight_merit,
-        restart_length,
-      )
-
-      Printf.@printf(
-        "STOCHASTIC RESTART CHECK | M=%.3e | L=%d | r=%d | h=%.3e | tau=%.3e | p=%.3e\n",
-        weight_merit,
-        restart_length,
-        restart_count_used,
-        restart_result.length_factor,
-        restart_result.effective_length,
-        restart_result.probability,
-      )
-    end
-
-    if restart_params.stochastic_restart_action == STOCHASTIC_RESET_MOMENTUM
-      current_primal_solution .= avg_primal_solution
-      current_dual_solution   .= avg_dual_solution
-      reset_solution_weighted_average(solution_weighted_avg)
-
-      update_last_restart_info(
-        last_restart_info,
-        current_primal_solution,
-        current_dual_solution,
-        current_primal_solution,
-        current_dual_solution,
-        primal_norm_params,
-        dual_norm_params,
-        primal_weight,
-        nothing,
-        restart_length,
-      )
-      last_restart_info.stochastic_restart_count += 1
-
-      return RESTART_CHOICE_WEIGHTED_AVERAGE_RESET
-    elseif restart_params.stochastic_restart_action ==
-           STOCHASTIC_UNIFORM_PRIMAL_BOUNDS
-      # Sample primal uniformly over bounds and reset dual to zero.
-      old_primal_solution = copy(current_primal_solution)
-
-      sample_uniform_primal_restart!(
-        current_primal_solution,
-        problem,
-        old_primal_solution,
-      )
-      fill!(current_dual_solution, 0.0)
-      project_primal!(current_primal_solution, problem)
-      project_dual!(current_dual_solution, problem)
-
-      reset_solution_weighted_average(solution_weighted_avg)
-
-      update_last_restart_info(
-        last_restart_info,
-        current_primal_solution,
-        current_dual_solution,
-        current_primal_solution,
-        current_dual_solution,
-        primal_norm_params,
-        dual_norm_params,
-        primal_weight,
-        nothing,
-        restart_length,
-      )
-
-      return RESTART_CHOICE_WEIGHTED_AVERAGE_RESET
-      
-    elseif restart_params.stochastic_restart_action == STOCHASTIC_NEW
-    
-      proposed_primal_solution = copy(avg_primal_solution)
-  
-      accepted_restart, accepted_alpha, base_residual, new_residual =
-      new_test_candidate!(
-        proposed_primal_solution,
-        avg_primal_solution,
-        avg_dual_solution,
-        scaled_problem,
-        qp_cache,
-        termination_criteria,
-        step_size,
-        primal_weight,
-        restart_params,
-      )
-
-      old_dual_residual = unscaled_l2_dual_residual(scaled_problem, 
-        qp_cache, 
-        termination_criteria, 
-        avg_primal_solution, 
-        avg_dual_solution, 
-        step_size, 
-        primal_weight
-      )
+    # Number of stochastic restarts performed
+    last_restart_info.stochastic_restart_count += 1
 
 
-      if (!accepted_restart)
-        current_primal_solution .= avg_primal_solution
-        current_dual_solution   .= avg_dual_solution
-        project_primal!(current_primal_solution, problem)
-        project_dual!(current_dual_solution, problem)
-        
-        if verbosity >= 2
-          Printf.@printf(
-            " Restart not accepted -> Fallback to average\n"
-          )
-        end
-      else
-        current_primal_solution .= proposed_primal_solution
-        primal_residual = compute_dual_gradient(
-          scaled_problem.scaled_qp, 
-          current_primal_solution
-        ) 
-        
-        #rd  = compute_primal_gradient(problem, current_primal_solution, avg_dual_solution)
-        
-        #gamma = 1.0 - dot(rd, problem.constraint_matrix' * primal_residual)/ 
-        #(step_size * primal_weight * 
-        #dot(problem.constraint_matrix'* primal_residual,
-        #problem.constraint_matrix'* primal_residual))
-        #New update for y
-        gamma = 0.85
-        #y_tilde = copy(avg_dual_solution)
-
-        #y_tilde .= avg_dual_solution .+ step_size * primal_weight .* primal_residual 
-        #current_dual_solution .=  gamma * avg_dual_solution .+ (1.0 - gamma) * y_tilde
-        
-        current_dual_solution   .= avg_dual_solution
-        project_dual!(current_dual_solution, problem)
-
-        new_dual_residual= unscaled_l2_dual_residual(
-          scaled_problem, 
-          qp_cache, 
-          termination_criteria, 
-          current_primal_solution, 
-          current_dual_solution, 
-          step_size, 
-          primal_weight
-        )
-
-        if verbosity >= 2
-          Printf.@printf(
-            "  New restart accepted with alpha %.2e | primal residual %.2e -> %.2e\n",
-            accepted_alpha,
-            base_residual,
-            new_residual,
-          )
-          Printf.@printf(
-            "  New Dual variable gamma %.2e | dual residual %.2e -> %.2e\n",
-            gamma,
-            old_dual_residual,
-            new_dual_residual,
-          )
-        end
-      end
-    
-      reset_solution_weighted_average(solution_weighted_avg)
-    
-      update_last_restart_info(
-        last_restart_info,
-        current_primal_solution,
-        current_dual_solution,
-        avg_primal_solution,
-        avg_dual_solution,
-        primal_norm_params,
-        dual_norm_params,
-        primal_weight,
-        nothing,
-        restart_length,
-      )
-      
-      last_restart_info.stochastic_restart_count += 1
-
-      return accepted_restart ? RESTART_CHOICE_WEIGHTED_AVERAGE_RESET :
-                                RESTART_CHOICE_RESTART_TO_AVERAGE
-
-    elseif restart_params.stochastic_restart_action ==
-      STOCHASTIC_DAMPED_UNIFORM_PRIMAL_BOUNDS
-      
-      proposed_primal_solution = copy(avg_primal_solution)
-      accepted_restart, accepted_alpha, base_residual, accepted_residual =
-      try_damped_uniform_primal_restart!(
-        proposed_primal_solution,
-        avg_primal_solution,
-        avg_dual_solution,
-        scaled_problem,
-        qp_cache,
-        termination_criteria,
-        step_size,
-        primal_weight,
-        restart_params,
-      )
-
-      if !accepted_restart
-        current_primal_solution .= avg_primal_solution
-        current_dual_solution .= avg_dual_solution
-        
-        reset_solution_weighted_average(solution_weighted_avg)
-        update_last_restart_info(
-          last_restart_info,
-          current_primal_solution,
-          current_dual_solution,
-          avg_primal_solution,
-          avg_dual_solution,
-          primal_norm_params,
-          dual_norm_params,
-          primal_weight,
-          nothing,
-          restart_length,
-        )
-        if verbosity >= 2
-          Printf.@printf(
-            "  Damped restart rejected; fallback to average. Base primal residual %.2e\n",
-            base_residual,
-          )
-        end
-        return RESTART_CHOICE_RESTART_TO_AVERAGE
-      end
-      
-      current_primal_solution .= proposed_primal_solution
-      current_dual_solution .= avg_dual_solution
-      #fill!(current_dual_solution, 0.0)
-      project_primal!(current_primal_solution, problem)
-      project_dual!(current_dual_solution, problem)
-
-      if verbosity >= 2
-        Printf.@printf(
-          "  Damped uniform restart accepted with alpha %.2e | primal residual %.2e -> %.2e\n",
-          accepted_alpha,
-          base_residual,
-          accepted_residual,
-        )
-      end
-
-      reset_solution_weighted_average(solution_weighted_avg)
-
-      update_last_restart_info(
-        last_restart_info,
-        current_primal_solution,
-        current_dual_solution,
-        current_primal_solution,
-        current_dual_solution,
-        primal_norm_params,
-        dual_norm_params,
-        primal_weight,
-        nothing,
-        restart_length,
-      )
-
-      return RESTART_CHOICE_WEIGHTED_AVERAGE_RESET 
-    else
-      error("Unknown stochastic restart action")
-    end 
+    return RESTART_CHOICE_WEIGHTED_AVERAGE_RESET
   end
+
   # If we have not restarted for a very long time (as a fraction of the
   # iterations completed by the algorithm) then force a restart.
   # A restart is always triggered the first time this function is called,
