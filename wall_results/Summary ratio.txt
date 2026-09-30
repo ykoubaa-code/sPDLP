@@ -1,0 +1,107 @@
+================================================================================
+SUMMARY: geometric mean over seeds of method / reference
+(below 1 favours the method; <= / >= mark runs stopped at a limit)
+================================================================================
+
+iterations ratio with respect to pdlp
+instance                     spdlp      spdlp_snap  spdlp_snaponly
+wallA_n1000                   1.02          0.0221          0.0221
+wallB_n1000                   1.03          0.0345          0.0345
+wallA_n3000                   1.04          0.0129          0.0129
+wallB_n3000                  0.993          0.0118          0.0118
+wallA_n10000                  1.03         0.00711         0.00711
+wallB_n10000                  1.05         0.00358         0.00358
+wallA_n30000                  1.03         0.00408         0.00408
+wallB_n30000                  1.06         0.00375         0.00375
+wallA_n100000                 1.01         0.00224         0.00224
+wallB_n100000                 1.07        0.000273        0.000273
+wallA_n300000                 1.02         0.00129         0.00129
+wallB_n300000                    -      <=0.000315      <=0.000315
+wallA_n1000000                   -       <=0.00451       <=0.00451
+wallB_n1000000                   -      <=0.000684      <=0.000684
+GM family A               1.03 (6)   <=0.00523 (7)   <=0.00523 (7)
+GM family B               1.04 (5)   <=0.00228 (7)   <=0.00228 (7)
+GM all                   1.03 (11)  <=0.00346 (14)  <=0.00346 (14)
+
+time ratio with respect to pdlp
+instance                     spdlp      spdlp_snap  spdlp_snaponly
+wallA_n1000                  0.887           0.807           0.862
+wallB_n1000                  0.454           0.493           0.483
+wallA_n3000                   1.11           0.553            0.53
+wallB_n3000                  0.877           0.464           0.503
+wallA_n10000                 0.982           0.252           0.211
+wallB_n10000                 0.919           0.148           0.153
+wallA_n30000                 0.914          0.0805          0.0643
+wallB_n30000                  1.03          0.0298          0.0326
+wallA_n100000                 1.02          0.0279          0.0239
+wallB_n100000                0.924         0.00489         0.00393
+wallA_n300000                0.672         0.00502         0.00495
+wallB_n300000                    -       <=0.00265       <=0.00282
+wallA_n1000000                   -         <=0.011        <=0.0109
+wallB_n1000000                   -       <=0.00615       <=0.00632
+GM family A               0.92 (6)    <=0.0754 (7)    <=0.0697 (7)
+GM family B               0.81 (5)    <=0.0361 (7)    <=0.0364 (7)
+GM all                  0.868 (11)   <=0.0522 (14)   <=0.0503 (14)
+
+time ratio with respect to highs
+instance                     spdlp      spdlp_snap  spdlp_snaponly
+wallA_n1000               1.93e+03        1.75e+03        1.87e+03
+wallB_n1000               2.33e+03        2.54e+03        2.48e+03
+wallA_n3000                1.9e+03             950             911
+wallB_n3000               1.64e+03             867             941
+wallA_n10000              1.44e+03             370             310
+wallB_n10000              2.31e+03             372             385
+wallA_n30000              1.68e+03             148             118
+wallB_n30000               4.3e+03             124             136
+wallA_n100000             2.75e+03            75.2            64.4
+wallB_n100000             1.19e+04              63            50.6
+wallA_n300000             3.14e+03            23.5            23.1
+wallB_n300000           >=1.01e+04            26.9            28.5
+wallA_n1000000          >=2.46e+03              27            26.7
+wallB_n1000000          >=2.89e+03            17.8            18.3
+GM family A           2.06e+03 (6)         171 (7)         158 (7)
+GM family B            3.4e+03 (5)         163 (7)         164 (7)
+GM all               2.59e+03 (11)        167 (14)        161 (14)
+
+time ratio with respect to mosek_nopresolve
+instance                     spdlp      spdlp_snap  spdlp_snaponly
+wallA_n1000               1.32e+03         1.2e+03        1.28e+03
+wallB_n1000               1.38e+03         1.5e+03        1.46e+03
+wallA_n3000               1.33e+03             662             635
+wallB_n3000               1.16e+03             613             665
+wallA_n10000              1.16e+03             297             249
+wallB_n10000              1.89e+03             305             315
+wallA_n30000              1.27e+03             111            88.9
+wallB_n30000              2.97e+03            85.8            93.7
+wallA_n100000             1.76e+03            48.1            41.2
+wallB_n100000             8.91e+03            47.1            37.9
+wallA_n300000             2.54e+03              19            18.7
+wallB_n300000           >=7.27e+03            19.3            20.5
+wallA_n1000000          >=1.94e+03            21.3            21.1
+wallB_n1000000          >=1.76e+03            10.9            11.1
+GM family A            1.5e+03 (6)         126 (7)         117 (7)
+GM family B            2.4e+03 (5)         113 (7)         114 (7)
+GM all               1.86e+03 (11)        119 (14)        115 (14)
+
+time ratio with respect to mosek_presolve
+instance                     spdlp      spdlp_snap  spdlp_snaponly
+wallA_n1000                9.6e+03        8.72e+03        9.33e+03
+wallB_n1000               5.91e+03        6.42e+03        6.28e+03
+wallA_n3000                  4e+03           2e+03        1.91e+03
+wallB_n3000               9.11e+03        4.81e+03        5.22e+03
+wallA_n10000              6.62e+03         1.7e+03        1.42e+03
+wallB_n10000              1.26e+04        2.02e+03        2.09e+03
+wallA_n30000              8.91e+03             784             626
+wallB_n30000              2.67e+04             772             843
+wallA_n100000             1.13e+04             309             265
+wallB_n100000             6.64e+04             351             282
+wallA_n300000             1.66e+04             124             123
+wallB_n300000           >=5.47e+04             145             154
+wallA_n1000000          >=1.36e+04             149             148
+wallB_n1000000          >=1.67e+04             102             105
+GM family A           8.68e+03 (6)         749 (7)         692 (7)
+GM family B           1.64e+04 (5)         822 (7)         827 (7)
+GM all               1.16e+04 (11)        785 (14)        757 (14)
+
+Note: PDLP/sPDLP times include Julia's compilation of the solver (a few seconds per run); MOSEK/HiGHS times do not.
+Ratios: wall_results/wall_ratios.csv

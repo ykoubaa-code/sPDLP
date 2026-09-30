@@ -37,7 +37,6 @@ RestartChoice specifies whether a restart was performed on a given iteration.
   RESTART_CHOICE_NO_RESTART
   RESTART_CHOICE_WEIGHTED_AVERAGE_RESET
   RESTART_CHOICE_RESTART_TO_AVERAGE
-  RESTART_CHOICE_EMERGENCY_FALLBACK
 end
 
 """

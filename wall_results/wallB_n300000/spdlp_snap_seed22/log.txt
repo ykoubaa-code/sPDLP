@@ -1,0 +1,22 @@
+┌ Warning: Package FirstOrderLp does not have JSON3 in its dependencies:
+│ - If you have FirstOrderLp checked out for development and have
+│   added JSON3 as a dependency but haven't updated your primary
+│   environment's manifest file, try `Pkg.resolve()`.
+│ - Otherwise you may need to report an issue with FirstOrderLp
+└ Loading JSON3 into FirstOrderLp from project dependency, future warnings for FirstOrderLp are suppressed.
+1 constraints involving exactly a single variable
+Instance: wallB_n300000
+
+===== BEFORE RESTART =====
+8       5.2e+01  3.6e+00 | 4.7e+03  0.0e+00   7.7e+06 | -5.5e-09  2.7e+02  5.1e+01 | 3.1e-02 0.0e+00 1.0e+00 |
+
+===== RESTART POINT =====
+Target 1.00e-01 reached at iteration 9 and time 5.27e+00 
+Target 1.00e-02 reached at iteration 9 and time 5.27e+00 
+Target 1.00e-03 reached at iteration 9 and time 5.27e+00 
+Target 1.00e-04 reached at iteration 9 and time 5.27e+00 
+
+===== AFTER RESTART =====
+9       5.5e+01  5.3e+00 | 0.0e+00  0.0e+00   0.0e+00 | -9.1e-04  3.3e+02  0.0e+00 | 0.0e+00 0.0e+00 0.0e+00 |
+Terminated after 10 iterations: OPTIMAL
+Elapsed time: 6.7933165 sec

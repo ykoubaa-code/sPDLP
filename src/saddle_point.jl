@@ -245,6 +245,9 @@ mutable struct RestartInfo
 
   "How many time a stochastic restart was performed"
   stochastic_restart_count::Int64
+
+  "How many stochastic restarts chose the snapped candidate"
+  snap_restart_count::Int64
 end
 
 function create_last_restart_info(
@@ -261,6 +264,7 @@ function create_last_restart_info(
     0.0,
     1.0,
     0,  # stochastic_restart_count
+    0,  # snap_restart_count
   )
 end
 
@@ -447,6 +451,18 @@ mutable struct RestartParameters
   Multiplier used in the near-convergence cutoff.
   """
   best_destination_near_convergence_multiple::Float64
+
+  """
+  Snapping option for stochastic restart.
+  """
+  snapping::Bool
+
+  """
+  If true, a restart always moves to the snapped candidate (no argmin).
+  Implies snapping.
+  """
+  snap_only::Bool
+
 end
 
 
@@ -461,8 +477,10 @@ function construct_restart_parameters(
   use_approximate_localized_duality_gap::Bool,
   stochastic_restart_probability_high::Float64,
   stochastic_restart_probability_low::Float64;
-  best_destination_reff_divisor::Int64 = 1,
-  best_destination_near_convergence_multiple::Float64 = 5.0,
+  best_destination_reff_divisor::Int64 = 3,
+  best_destination_near_convergence_multiple::Float64 = 2.5,
+  snapping::Bool = false,
+  snap_only::Bool = false,
 )
 
   @assert restart_frequency_if_fixed > 1
@@ -495,6 +513,7 @@ function construct_restart_parameters(
 
   @assert best_destination_near_convergence_multiple >= 0.0
 
+  snapping = snapping || snap_only
 
   return RestartParameters(
     restart_scheme,
@@ -509,6 +528,8 @@ function construct_restart_parameters(
     stochastic_restart_probability_low,
     best_destination_reff_divisor,
     best_destination_near_convergence_multiple,
+    snapping,
+    snap_only,
   )
 end
 
@@ -1016,13 +1037,13 @@ if restart_params.restart_scheme == STOCHASTIC_RESTART_BEST_DESTINATION
       return RESTART_CHOICE_NO_RESTART
     end
 
-
     # ------------------------------------------------------------
-    # 6. Evaluate the three restart destinations
+    # 6. Evaluate the four restart destinations
     #
     #     average
     #     current
     #     random interpolation
+    #     snapping
     # ------------------------------------------------------------
 
     score_avg = restart_score(
@@ -1034,8 +1055,6 @@ if restart_params.restart_scheme == STOCHASTIC_RESTART_BEST_DESTINATION
       step_size,
       primal_weight,
     )
-
-
     score_current = restart_score(
       scaled_problem,
       qp_cache,
@@ -1045,19 +1064,13 @@ if restart_params.restart_scheme == STOCHASTIC_RESTART_BEST_DESTINATION
       step_size,
       primal_weight,
     )
-
-
     theta = rand()
-
     interp_primal =
       theta .* avg_primal_solution .+
       (1.0 - theta) .* current_primal_solution
-
     interp_dual =
       theta .* avg_dual_solution .+
       (1.0 - theta) .* current_dual_solution
-
-
     score_interp = restart_score(
       scaled_problem,
       qp_cache,
@@ -1067,40 +1080,78 @@ if restart_params.restart_scheme == STOCHASTIC_RESTART_BEST_DESTINATION
       step_size,
       primal_weight,
     )
-
+    if (restart_params.snapping) 
+      primal_gradient = compute_primal_gradient(
+        problem, current_primal_solution,
+        current_dual_solution,
+      ) # Reduced costs
+    
+      reduced_cost = compute_reduced_costs_from_primal_gradient(
+        problem.variable_lower_bound,
+        problem.variable_upper_bound, 
+        primal_gradient,
+      ) 
+      x_snap = copy(current_primal_solution)
+      for j in 1:length(reduced_cost)
+        if reduced_cost[j]> 0
+          if rand()<= 1/2 
+            x_snap[j] = problem.variable_lower_bound[j]
+          end
+        elseif reduced_cost[j]<0
+          if rand()<= 1/2 
+            x_snap[j] = problem.variable_upper_bound[j]
+          end
+        end
+      end
+      
+      score_snap = restart_score(
+        scaled_problem,
+        qp_cache,
+        termination_criteria,
+        x_snap,
+        current_dual_solution,
+        step_size,
+        primal_weight,
+      )
+ 
+    end
 
     # ------------------------------------------------------------
     # 7. Pick destination with smallest KKT score
     # ------------------------------------------------------------
+    scores = [score_avg, score_current, score_interp]
+    
+    if restart_params.snapping
+      push!(scores, score_snap)   
+    end
+        
+    if restart_params.snap_only
+      best_choice = 4             # always the snapped candidate
+    else
+      best_choice = argmin(scores)
+    end
 
-    best_choice = argmin([
-      score_avg,
-      score_current,
-      score_interp,
-    ])
+
 
 
     # ------------------------------------------------------------
     # 8. Move to selected destination
     # ------------------------------------------------------------
-
     if best_choice == 1
-
       # Average iterate
       current_primal_solution .= avg_primal_solution
       current_dual_solution .= avg_dual_solution
-
     elseif best_choice == 3
-
       # Random interpolation
       current_primal_solution .= interp_primal
       current_dual_solution .= interp_dual
-
+    elseif  best_choice == 4
+      # Snapped primal, current dual y^k
+      current_primal_solution .= x_snap
+      last_restart_info.snap_restart_count += 1
     end
-
     # If best_choice == 2:
     # current iterate is already selected, so nothing needs to be changed.
-
 
     # ------------------------------------------------------------
     # 9. Reset running average

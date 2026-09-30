@@ -1,0 +1,54 @@
+┌ Warning: Package FirstOrderLp does not have JSON3 in its dependencies:
+│ - If you have FirstOrderLp checked out for development and have
+│   added JSON3 as a dependency but haven't updated your primary
+│   environment's manifest file, try `Pkg.resolve()`.
+│ - Otherwise you may need to report an issue with FirstOrderLp
+└ Loading JSON3 into FirstOrderLp from project dependency, future warnings for FirstOrderLp are suppressed.
+1 constraints involving exactly a single variable
+Instance: wallB_n100000
+
+===== BEFORE RESTART =====
+5       4.2e+01  9.7e-01 | 8.5e+03  0.0e+00   2.4e+06 | -1.9e-08  1.3e+02  4.8e+01 | 1.7e-01 0.0e+00 1.0e+00 |
+
+===== RESTART POINT =====
+Target 1.00e-01 reached at iteration 6 and time 1.77e+00 
+Target 1.00e-02 reached at iteration 6 and time 1.77e+00 
+
+===== AFTER RESTART =====
+6       4.5e+01  1.8e+00 | 0.0e+00  0.0e+00   1.6e-03 | -3.8e-08  1.9e+02  0.0e+00 | 0.0e+00 0.0e+00 1.6e-03 |
+
+===== BEFORE RESTART =====
+8       5.1e+01  2.1e+00 | 0.0e+00  0.0e+00   1.6e-03 | -4.4e-08  1.9e+02  0.0e+00 | 0.0e+00 0.0e+00 1.6e-03 |
+
+===== RESTART POINT =====
+
+===== AFTER RESTART =====
+9       5.4e+01  2.4e+00 | 0.0e+00  0.0e+00   1.6e-03 | -5.7e-08  1.9e+02  0.0e+00 | 0.0e+00 0.0e+00 1.6e-03 |
+
+===== BEFORE RESTART =====
+40      8.7e+01  2.6e+00 | 0.0e+00  0.0e+00   1.6e-03 | -1.5e-07  1.9e+02  0.0e+00 | 0.0e+00 0.0e+00 1.6e-03 |
+
+===== RESTART POINT =====
+
+===== AFTER RESTART =====
+80      1.3e+02  3.1e+00 | 0.0e+00  0.0e+00   1.6e-03 | -3.8e-07  1.9e+02  0.0e+00 | 0.0e+00 0.0e+00 1.6e-03 |
+
+===== BEFORE RESTART =====
+80      1.3e+02  3.1e+00 | 0.0e+00  0.0e+00   1.6e-03 | -3.8e-07  1.9e+02  0.0e+00 | 0.0e+00 0.0e+00 1.6e-03 |
+
+===== RESTART POINT =====
+
+===== AFTER RESTART =====
+120     1.7e+02  3.7e+00 | 0.0e+00  0.0e+00   1.6e-03 | -6.4e-07  1.9e+02  0.0e+00 | 0.0e+00 0.0e+00 1.6e-03 |
+
+===== BEFORE RESTART =====
+120     1.7e+02  3.7e+00 | 0.0e+00  0.0e+00   1.6e-03 | -6.4e-07  1.9e+02  0.0e+00 | 0.0e+00 0.0e+00 1.6e-03 |
+
+===== RESTART POINT =====
+Target 1.00e-03 reached at iteration 160 and time 4.24e+00 
+Target 1.00e-04 reached at iteration 160 and time 4.24e+00 
+
+===== AFTER RESTART =====
+160     2.1e+02  4.2e+00 | 0.0e+00  0.0e+00   0.0e+00 | -1.6e-03  1.9e+02  0.0e+00 | 0.0e+00 0.0e+00 0.0e+00 |
+Terminated after 161 iterations: OPTIMAL
+Elapsed time: 6.0255721 sec

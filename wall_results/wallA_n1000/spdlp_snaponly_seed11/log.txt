@@ -1,0 +1,30 @@
+┌ Warning: Package FirstOrderLp does not have JSON3 in its dependencies:
+│ - If you have FirstOrderLp checked out for development and have
+│   added JSON3 as a dependency but haven't updated your primary
+│   environment's manifest file, try `Pkg.resolve()`.
+│ - Otherwise you may need to report an issue with FirstOrderLp
+└ Loading JSON3 into FirstOrderLp from project dependency, future warnings for FirstOrderLp are suppressed.
+1 constraints involving exactly a single variable
+Instance: wallA_n1000
+
+===== BEFORE RESTART =====
+40      8.2e+01  1.6e-01 | 0.0e+00  0.0e+00   3.0e+02 | -5.2e-05  1.8e+01  5.9e-01 | 0.0e+00 0.0e+00 1.0e+00 |
+
+===== RESTART POINT =====
+Target 1.00e-01 reached at iteration 80 and time 8.87e-01 
+Target 1.00e-02 reached at iteration 80 and time 8.87e-01 
+
+===== AFTER RESTART =====
+80      1.2e+02  8.9e-01 | 0.0e+00  0.0e+00   9.8e-03 | -1.5e-04  1.9e+01  0.0e+00 | 0.0e+00 0.0e+00 9.7e-03 |
+
+===== BEFORE RESTART =====
+80      1.2e+02  8.9e-01 | 0.0e+00  0.0e+00   9.8e-03 | -1.5e-04  1.9e+01  0.0e+00 | 0.0e+00 0.0e+00 9.7e-03 |
+
+===== RESTART POINT =====
+Target 1.00e-03 reached at iteration 120 and time 1.25e+00 
+Target 1.00e-04 reached at iteration 120 and time 1.25e+00 
+
+===== AFTER RESTART =====
+120     1.7e+02  1.2e+00 | 0.0e+00  0.0e+00   0.0e+00 | -1.0e-02  1.9e+01  0.0e+00 | 0.0e+00 0.0e+00 0.0e+00 |
+Terminated after 121 iterations: OPTIMAL
+Elapsed time: 3.9004601 sec

@@ -1,0 +1,207 @@
+[1/140] wallA_n1000        pdlp                   TERMINATION_REASON_OPTIMAL iters=4000 time=2.4616001 restarts=13 [resumed]
+[2/140] wallA_n1000        spdlp_seed11           TERMINATION_REASON_OPTIMAL iters=4120 time=3.2405784 restarts=27 [resumed]
+[3/140] wallA_n1000        spdlp_seed22           TERMINATION_REASON_OPTIMAL iters=4120 time=1.7445218 restarts=29 [resumed]
+[4/140] wallA_n1000        spdlp_seed33           TERMINATION_REASON_OPTIMAL iters=4000 time=1.8431109 restarts=28 [resumed]
+[5/140] wallA_n1000        spdlp_snap_seed11      TERMINATION_REASON_OPTIMAL iters=120 time=1.4099689 restarts=2 [resumed]
+[6/140] wallA_n1000        spdlp_snap_seed22      TERMINATION_REASON_OPTIMAL iters=640 time=2.2478853 restarts=7 [resumed]
+[7/140] wallA_n1000        spdlp_snap_seed33      TERMINATION_REASON_OPTIMAL iters=9 time=2.4701007 restarts=1 [resumed]
+[8/140] wallA_n1000        spdlp_snaponly_seed11  TERMINATION_REASON_OPTIMAL iters=120 time=3.9004601 restarts=2 [resumed]
+[9/140] wallA_n1000        spdlp_snaponly_seed22  TERMINATION_REASON_OPTIMAL iters=640 time=1.6250028 restarts=7 [resumed]
+[10/140] wallA_n1000        spdlp_snaponly_seed33  TERMINATION_REASON_OPTIMAL iters=9 time=1.5085643 restarts=1 [resumed]
+[11/140] wallB_n1000        pdlp                   TERMINATION_REASON_OPTIMAL iters=2560 time=5.513545 restarts=12 [resumed]
+[12/140] wallB_n1000        spdlp_seed11           TERMINATION_REASON_OPTIMAL iters=2640 time=2.80681 restarts=20 [resumed]
+[13/140] wallB_n1000        spdlp_seed22           TERMINATION_REASON_OPTIMAL iters=2720 time=3.0307094 restarts=22 [resumed]
+[14/140] wallB_n1000        spdlp_seed33           TERMINATION_REASON_OPTIMAL iters=2560 time=1.8392444 restarts=22 [resumed]
+[15/140] wallB_n1000        spdlp_snap_seed11      TERMINATION_REASON_OPTIMAL iters=120 time=2.6111567 restarts=2 [resumed]
+[16/140] wallB_n1000        spdlp_snap_seed22      TERMINATION_REASON_OPTIMAL iters=640 time=2.9818666 restarts=7 [resumed]
+[17/140] wallB_n1000        spdlp_snap_seed33      TERMINATION_REASON_OPTIMAL iters=9 time=2.5789394 restarts=1 [resumed]
+[18/140] wallB_n1000        spdlp_snaponly_seed11  TERMINATION_REASON_OPTIMAL iters=120 time=2.6407397 restarts=2 [resumed]
+[19/140] wallB_n1000        spdlp_snaponly_seed22  TERMINATION_REASON_OPTIMAL iters=640 time=2.7641171 restarts=7 [resumed]
+[20/140] wallB_n1000        spdlp_snaponly_seed33  TERMINATION_REASON_OPTIMAL iters=9 time=2.5821888 restarts=1 [resumed]
+[21/140] wallA_n3000        pdlp                   TERMINATION_REASON_OPTIMAL iters=6840 time=4.7094469 restarts=13 [resumed]
+[22/140] wallA_n3000        spdlp_seed11           TERMINATION_REASON_OPTIMAL iters=7040 time=7.1283954 restarts=36 [resumed]
+[23/140] wallA_n3000        spdlp_seed22           TERMINATION_REASON_OPTIMAL iters=7440 time=4.9662279 restarts=36 [resumed]
+[24/140] wallA_n3000        spdlp_seed33           TERMINATION_REASON_OPTIMAL iters=6880 time=4.0085816 restarts=37 [resumed]
+[25/140] wallA_n3000        spdlp_snap_seed11      TERMINATION_REASON_OPTIMAL iters=120 time=2.612598 restarts=2 [resumed]
+[26/140] wallA_n3000        spdlp_snap_seed22      TERMINATION_REASON_OPTIMAL iters=640 time=2.4978661 restarts=7 [resumed]
+[27/140] wallA_n3000        spdlp_snap_seed33      TERMINATION_REASON_OPTIMAL iters=9 time=2.7083048 restarts=1 [resumed]
+[28/140] wallA_n3000        spdlp_snaponly_seed11  TERMINATION_REASON_OPTIMAL iters=120 time=2.5869868 restarts=2 [resumed]
+[29/140] wallA_n3000        spdlp_snaponly_seed22  TERMINATION_REASON_OPTIMAL iters=640 time=2.5221578 restarts=7 [resumed]
+[30/140] wallA_n3000        spdlp_snaponly_seed33  TERMINATION_REASON_OPTIMAL iters=9 time=2.3869668 restarts=1 [resumed]
+[31/140] wallB_n3000        pdlp                   TERMINATION_REASON_OPTIMAL iters=7520 time=5.5233543 restarts=13 [resumed]
+[32/140] wallB_n3000        spdlp_seed11           TERMINATION_REASON_OPTIMAL iters=7440 time=4.0504938 restarts=38 [resumed]
+[33/140] wallB_n3000        spdlp_seed22           TERMINATION_REASON_OPTIMAL iters=7480 time=5.5144433 restarts=39 [resumed]
+[34/140] wallB_n3000        spdlp_seed33           TERMINATION_REASON_OPTIMAL iters=7480 time=5.0972971 restarts=39 [resumed]
+[35/140] wallB_n3000        spdlp_snap_seed11      TERMINATION_REASON_OPTIMAL iters=120 time=2.2065085 restarts=2 [resumed]
+[36/140] wallB_n3000        spdlp_snap_seed22      TERMINATION_REASON_OPTIMAL iters=640 time=2.8179809 restarts=7 [resumed]
+[37/140] wallB_n3000        spdlp_snap_seed33      TERMINATION_REASON_OPTIMAL iters=9 time=2.7030664 restarts=1 [resumed]
+[38/140] wallB_n3000        spdlp_snaponly_seed11  TERMINATION_REASON_OPTIMAL iters=120 time=2.6118725 restarts=2 [resumed]
+[39/140] wallB_n3000        spdlp_snaponly_seed22  TERMINATION_REASON_OPTIMAL iters=640 time=3.1366101 restarts=7 [resumed]
+[40/140] wallB_n3000        spdlp_snaponly_seed33  TERMINATION_REASON_OPTIMAL iters=9 time=2.619785 restarts=1 [resumed]
+[41/140] wallA_n10000       pdlp                   TERMINATION_REASON_OPTIMAL iters=12440 time=14.838627 restarts=14 [resumed]
+[42/140] wallA_n10000       spdlp_seed11           TERMINATION_REASON_OPTIMAL iters=12560 time=12.7845672 restarts=45 [resumed]
+[43/140] wallA_n10000       spdlp_seed22           TERMINATION_REASON_OPTIMAL iters=12560 time=12.8890278 restarts=46 [resumed]
+[44/140] wallA_n10000       spdlp_seed33           TERMINATION_REASON_OPTIMAL iters=13400 time=18.8019887 restarts=46 [resumed]
+[45/140] wallA_n10000       spdlp_snap_seed11      TERMINATION_REASON_OPTIMAL iters=120 time=3.2887129 restarts=2 [resumed]
+[46/140] wallA_n10000       spdlp_snap_seed22      TERMINATION_REASON_OPTIMAL iters=640 time=4.9754391 restarts=7 [resumed]
+[47/140] wallA_n10000       spdlp_snap_seed33      TERMINATION_REASON_OPTIMAL iters=9 time=3.1943931 restarts=1 [resumed]
+[48/140] wallA_n10000       spdlp_snaponly_seed11  TERMINATION_REASON_OPTIMAL iters=120 time=3.3232561 restarts=2 [resumed]
+[49/140] wallA_n10000       spdlp_snaponly_seed22  TERMINATION_REASON_OPTIMAL iters=640 time=4.0399922 restarts=7 [resumed]
+[50/140] wallA_n10000       spdlp_snaponly_seed33  TERMINATION_REASON_OPTIMAL iters=9 time=2.296191 restarts=1 [resumed]
+[51/140] wallB_n10000       pdlp                   TERMINATION_REASON_OPTIMAL iters=24680 time=24.1413927 restarts=15 [resumed]
+[52/140] wallB_n10000       spdlp_seed11           TERMINATION_REASON_OPTIMAL iters=25120 time=18.0990118 restarts=56 [resumed]
+[53/140] wallB_n10000       spdlp_seed22           TERMINATION_REASON_OPTIMAL iters=27240 time=25.8513002 restarts=57 [resumed]
+[54/140] wallB_n10000       spdlp_seed33           TERMINATION_REASON_OPTIMAL iters=25240 time=23.3485 restarts=57 [resumed]
+[55/140] wallB_n10000       spdlp_snap_seed11      TERMINATION_REASON_OPTIMAL iters=120 time=2.996455 restarts=2 [resumed]
+[56/140] wallB_n10000       spdlp_snap_seed22      TERMINATION_REASON_OPTIMAL iters=640 time=4.149908 restarts=7 [resumed]
+[57/140] wallB_n10000       spdlp_snap_seed33      TERMINATION_REASON_OPTIMAL iters=9 time=3.6544124 restarts=1 [resumed]
+[58/140] wallB_n10000       spdlp_snaponly_seed11  TERMINATION_REASON_OPTIMAL iters=120 time=2.9656087 restarts=2 [resumed]
+[59/140] wallB_n10000       spdlp_snaponly_seed22  TERMINATION_REASON_OPTIMAL iters=640 time=5.668139 restarts=7 [resumed]
+[60/140] wallB_n10000       spdlp_snaponly_seed33  TERMINATION_REASON_OPTIMAL iters=9 time=2.9842183 restarts=1 [resumed]
+[61/140] wallA_n30000       pdlp                   TERMINATION_REASON_OPTIMAL iters=21680 time=52.9784925 restarts=15 [resumed]
+[62/140] wallA_n30000       spdlp_seed11           TERMINATION_REASON_OPTIMAL iters=23120 time=49.9613461 restarts=53 [resumed]
+[63/140] wallA_n30000       spdlp_seed22           TERMINATION_REASON_OPTIMAL iters=21920 time=48.3593247 restarts=54 [resumed]
+[64/140] wallA_n30000       spdlp_seed33           TERMINATION_REASON_OPTIMAL iters=21840 time=47.0585993 restarts=52 [resumed]
+[65/140] wallA_n30000       spdlp_snap_seed11      TERMINATION_REASON_OPTIMAL iters=120 time=3.9057155 restarts=2 [resumed]
+[66/140] wallA_n30000       spdlp_snap_seed22      TERMINATION_REASON_OPTIMAL iters=640 time=5.9228061 restarts=7 [resumed]
+[67/140] wallA_n30000       spdlp_snap_seed33      TERMINATION_REASON_OPTIMAL iters=9 time=3.3478634 restarts=1 [resumed]
+[68/140] wallA_n30000       spdlp_snaponly_seed11  TERMINATION_REASON_OPTIMAL iters=120 time=2.0616226 restarts=2 [resumed]
+[69/140] wallA_n30000       spdlp_snaponly_seed22  TERMINATION_REASON_OPTIMAL iters=640 time=4.9606764 restarts=7 [resumed]
+[70/140] wallA_n30000       spdlp_snaponly_seed33  TERMINATION_REASON_OPTIMAL iters=9 time=3.8568419 restarts=1 [resumed]
+[71/140] wallB_n30000       pdlp                   TERMINATION_REASON_OPTIMAL iters=72880 time=118.0658394 restarts=16 [resumed]
+[72/140] wallB_n30000       spdlp_seed11           TERMINATION_REASON_OPTIMAL iters=84280 time=127.5075328 restarts=70 [resumed]
+[73/140] wallB_n30000       spdlp_seed22           TERMINATION_REASON_OPTIMAL iters=74040 time=121.4331326 restarts=74 [resumed]
+[74/140] wallB_n30000       spdlp_seed33           TERMINATION_REASON_OPTIMAL iters=73240 time=116.7100545 restarts=74 [resumed]
+[75/140] wallB_n30000       spdlp_snap_seed11      TERMINATION_REASON_OPTIMAL iters=160 time=3.7330711 restarts=5 [resumed]
+[76/140] wallB_n30000       spdlp_snap_seed22      TERMINATION_REASON_OPTIMAL iters=640 time=4.0389146 restarts=7 [resumed]
+[77/140] wallB_n30000       spdlp_snap_seed33      TERMINATION_REASON_OPTIMAL iters=200 time=2.8980913 restarts=4 [resumed]
+[78/140] wallB_n30000       spdlp_snaponly_seed11  TERMINATION_REASON_OPTIMAL iters=160 time=3.1214086 restarts=5 [resumed]
+[79/140] wallB_n30000       spdlp_snaponly_seed22  TERMINATION_REASON_OPTIMAL iters=640 time=4.3962916 restarts=7 [resumed]
+[80/140] wallB_n30000       spdlp_snaponly_seed33  TERMINATION_REASON_OPTIMAL iters=200 time=4.1485867 restarts=4 [resumed]
+[81/140] wallA_n100000      pdlp                   TERMINATION_REASON_OPTIMAL iters=39560 time=259.5752756 restarts=16 [resumed]
+[82/140] wallA_n100000      spdlp_seed11           TERMINATION_REASON_OPTIMAL iters=40400 time=246.7731793 restarts=61 [resumed]
+[83/140] wallA_n100000      spdlp_seed22           TERMINATION_REASON_OPTIMAL iters=39560 time=244.0406749 restarts=61 [resumed]
+[84/140] wallA_n100000      spdlp_seed33           TERMINATION_REASON_OPTIMAL iters=39600 time=309.6851798 restarts=63 [resumed]
+[85/140] wallA_n100000      spdlp_snap_seed11      TERMINATION_REASON_OPTIMAL iters=120 time=6.7633171 restarts=2 [resumed]
+[86/140] wallA_n100000      spdlp_snap_seed22      TERMINATION_REASON_OPTIMAL iters=640 time=11.4907458 restarts=7 [resumed]
+[87/140] wallA_n100000      spdlp_snap_seed33      TERMINATION_REASON_OPTIMAL iters=9 time=4.8889594 restarts=1 [resumed]
+[88/140] wallA_n100000      spdlp_snaponly_seed11  TERMINATION_REASON_OPTIMAL iters=120 time=5.6702582 restarts=2 [resumed]
+[89/140] wallA_n100000      spdlp_snaponly_seed22  TERMINATION_REASON_OPTIMAL iters=640 time=9.9951307 restarts=7 [resumed]
+[90/140] wallA_n100000      spdlp_snaponly_seed33  TERMINATION_REASON_OPTIMAL iters=9 time=4.2111334 restarts=1 [resumed]
+[91/140] wallB_n100000      pdlp                   TERMINATION_REASON_OPTIMAL iters=242240 time=1373.599298 restarts=18 [resumed]
+[92/140] wallB_n100000      spdlp_seed11           TERMINATION_REASON_OPTIMAL iters=267320 time=1340.661956 restarts=93 [resumed]
+[93/140] wallB_n100000      spdlp_seed22           TERMINATION_REASON_OPTIMAL iters=253960 time=1080.2382784 restarts=92 [resumed]
+[94/140] wallB_n100000      spdlp_seed33           TERMINATION_REASON_OPTIMAL iters=256840 time=1412.4916168 restarts=90 [resumed]
+[95/140] wallB_n100000      spdlp_snap_seed11      TERMINATION_REASON_OPTIMAL iters=160 time=4.8555569 restarts=5 [resumed]
+[96/140] wallB_n100000      spdlp_snap_seed22      TERMINATION_REASON_OPTIMAL iters=9 time=8.5684991 restarts=1 [resumed]
+[97/140] wallB_n100000      spdlp_snap_seed33      TERMINATION_REASON_OPTIMAL iters=200 time=7.27861 restarts=4 [resumed]
+[98/140] wallB_n100000      spdlp_snaponly_seed11  TERMINATION_REASON_OPTIMAL iters=160 time=6.0255721 restarts=5 [resumed]
+[99/140] wallB_n100000      spdlp_snaponly_seed22  TERMINATION_REASON_OPTIMAL iters=9 time=4.1877735 restarts=1 [resumed]
+[100/140] wallB_n100000      spdlp_snaponly_seed33  TERMINATION_REASON_OPTIMAL iters=200 time=6.2247103 restarts=4 [resumed]
+[101/140] wallA_n300000      pdlp                   TERMINATION_REASON_OPTIMAL iters=68480 time=1925.1068297 restarts=17 [resumed]
+[102/140] wallA_n300000      spdlp_seed11           TERMINATION_REASON_OPTIMAL iters=73600 time=1456.2870061 restarts=69 [resumed]
+[103/140] wallA_n300000      spdlp_seed22           TERMINATION_REASON_OPTIMAL iters=68520 time=1461.0245768 restarts=71 [resumed]
+[104/140] wallA_n300000      spdlp_seed33           TERMINATION_REASON_OPTIMAL iters=68520 time=1016.3371459 restarts=72
+[105/140] wallA_n300000      spdlp_snap_seed11      TERMINATION_REASON_OPTIMAL iters=120 time=8.1704221 restarts=2
+[106/140] wallA_n300000      spdlp_snap_seed22      TERMINATION_REASON_OPTIMAL iters=640 time=18.5852396 restarts=7
+[107/140] wallA_n300000      spdlp_snap_seed33      TERMINATION_REASON_OPTIMAL iters=9 time=5.9364179 restarts=1
+[108/140] wallA_n300000      spdlp_snaponly_seed11  TERMINATION_REASON_OPTIMAL iters=120 time=7.8704982 restarts=2
+[109/140] wallA_n300000      spdlp_snaponly_seed22  TERMINATION_REASON_OPTIMAL iters=640 time=18.4144005 restarts=7
+[110/140] wallA_n300000      spdlp_snaponly_seed33  TERMINATION_REASON_OPTIMAL iters=9 time=5.9639949 restarts=1
+[111/140] wallB_n300000      pdlp                   TERMINATION_REASON_TIME_LIMIT iters=209520 time=3601.3125933 restarts=17
+[112/140] wallB_n300000      spdlp_seed11           TERMINATION_REASON_TIME_LIMIT iters=255160 time=3601.5148479 restarts=96
+[113/140] wallB_n300000      spdlp_seed22           TERMINATION_REASON_TIME_LIMIT iters=242800 time=3601.8853838 restarts=98
+[114/140] wallB_n300000      spdlp_seed33           TERMINATION_REASON_TIME_LIMIT iters=232200 time=3601.8459064 restarts=94
+[115/140] wallB_n300000      spdlp_snap_seed11      TERMINATION_REASON_OPTIMAL iters=160 time=11.1963849 restarts=5
+[116/140] wallB_n300000      spdlp_snap_seed22      TERMINATION_REASON_OPTIMAL iters=9 time=6.7933165 restarts=1
+[117/140] wallB_n300000      spdlp_snap_seed33      TERMINATION_REASON_OPTIMAL iters=200 time=11.4822358 restarts=4
+[118/140] wallB_n300000      spdlp_snaponly_seed11  TERMINATION_REASON_OPTIMAL iters=160 time=11.4788978 restarts=5
+[119/140] wallB_n300000      spdlp_snaponly_seed22  TERMINATION_REASON_OPTIMAL iters=9 time=6.9284482 restarts=1
+[120/140] wallB_n300000      spdlp_snaponly_seed33  TERMINATION_REASON_OPTIMAL iters=200 time=13.1258949 restarts=4
+[121/140] wallA_n1000000     pdlp                   TERMINATION_REASON_TIME_LIMIT iters=60720 time=3603.2723467 restarts=15
+[122/140] wallA_n1000000     spdlp_seed11           TERMINATION_REASON_TIME_LIMIT iters=74280 time=3602.9883967 restarts=70
+[123/140] wallA_n1000000     spdlp_seed22           TERMINATION_REASON_TIME_LIMIT iters=76000 time=3603.4870047 restarts=72
+[124/140] wallA_n1000000     spdlp_seed33           TERMINATION_REASON_TIME_LIMIT iters=74760 time=3603.2774684 restarts=72
+[125/140] wallA_n1000000     spdlp_snap_seed11      TERMINATION_REASON_OPTIMAL iters=160 time=30.5572089 restarts=5
+[126/140] wallA_n1000000     spdlp_snap_seed22      TERMINATION_REASON_OPTIMAL iters=640 time=62.0214529 restarts=7
+[127/140] wallA_n1000000     spdlp_snap_seed33      TERMINATION_REASON_OPTIMAL iters=200 time=32.4234602 restarts=4
+[128/140] wallA_n1000000     spdlp_snaponly_seed11  TERMINATION_REASON_OPTIMAL iters=160 time=30.8925397 restarts=5
+[129/140] wallA_n1000000     spdlp_snaponly_seed22  TERMINATION_REASON_OPTIMAL iters=640 time=60.6154026 restarts=7
+[130/140] wallA_n1000000     spdlp_snaponly_seed33  TERMINATION_REASON_OPTIMAL iters=200 time=31.9161933 restarts=4
+[131/140] wallB_n1000000     pdlp                   TERMINATION_REASON_TIME_LIMIT iters=60800 time=3603.2701469 restarts=15
+[132/140] wallB_n1000000     spdlp_seed11           TERMINATION_REASON_TIME_LIMIT iters=74480 time=3602.7916455 restarts=81
+[133/140] wallB_n1000000     spdlp_seed22           TERMINATION_REASON_TIME_LIMIT iters=74920 time=3602.6500408 restarts=83
+[134/140] wallB_n1000000     spdlp_seed33           TERMINATION_REASON_TIME_LIMIT iters=74600 time=3603.733722 restarts=84
+[135/140] wallB_n1000000     spdlp_snap_seed11      TERMINATION_REASON_OPTIMAL iters=40 time=20.9012498 restarts=3
+[136/140] wallB_n1000000     spdlp_snap_seed22      TERMINATION_REASON_OPTIMAL iters=9 time=16.626721 restarts=1
+[137/140] wallB_n1000000     spdlp_snap_seed33      TERMINATION_REASON_OPTIMAL iters=200 time=31.3879257 restarts=4
+[138/140] wallB_n1000000     spdlp_snaponly_seed11  TERMINATION_REASON_OPTIMAL iters=40 time=21.33867 restarts=3
+[139/140] wallB_n1000000     spdlp_snaponly_seed22  TERMINATION_REASON_OPTIMAL iters=9 time=16.5519181 restarts=1
+[140/140] wallB_n1000000     spdlp_snaponly_seed33  TERMINATION_REASON_OPTIMAL iters=200 time=33.3825911 restarts=4
+
+Median iterations (optimal runs only)
+instance                      pdlp           spdlp      spdlp_snap  spdlp_snaponly
+wallA_n1000                   4000            4120             120             120
+wallB_n1000                   2560            2640             120             120
+wallA_n3000                   6840            7040             120             120
+wallB_n3000                   7520            7480             120             120
+wallA_n10000                 12440           12560             120             120
+wallB_n10000                 24680           25240             120             120
+wallA_n30000                 21680           21920             120             120
+wallB_n30000                 72880           74040             200             200
+wallA_n100000                39560           39600             120             120
+wallB_n100000               242240          256840             160             160
+wallA_n300000                68480           68520             120             120
+wallB_n300000                    -               -             160             160
+wallA_n1000000                   -               -             200             200
+wallB_n1000000                   -               -              40              40
+
+Results: wall_results/wall_pdlp.csv
+
+================================================================================
+MOSEK / HiGHS
+================================================================================
+wallA_n1000        mosek_presolve    OPTIMAL    obj=-0.01        time=0.0002s
+wallA_n1000        mosek_nopresolve  OPTIMAL    obj=-0.01        time=0.0017s
+wallA_n1000        highs             OPTIMAL    obj=-0.01        time=0.0011s
+wallB_n1000        mosek_presolve    OPTIMAL    obj=-0.015811388300841896 time=0.0004s
+wallB_n1000        mosek_nopresolve  OPTIMAL    obj=-0.015811388300841896 time=0.0018s
+wallB_n1000        highs             OPTIMAL    obj=-0.015811388300841896 time=0.0011s
+wallA_n3000        mosek_presolve    OPTIMAL    obj=-0.01        time=0.0013s
+wallA_n3000        mosek_nopresolve  OPTIMAL    obj=-0.01        time=0.0039s
+wallA_n3000        highs             OPTIMAL    obj=-0.01        time=0.0027s
+wallB_n3000        mosek_presolve    OPTIMAL    obj=-0.009128709291752768 time=0.0005s
+wallB_n3000        mosek_nopresolve  OPTIMAL    obj=-0.009128709291752768 time=0.0042s
+wallB_n3000        highs             OPTIMAL    obj=-0.009128709291752768 time=0.0030s
+wallA_n10000       mosek_presolve    OPTIMAL    obj=-0.01        time=0.0022s
+wallA_n10000       mosek_nopresolve  OPTIMAL    obj=-0.01        time=0.0126s
+wallA_n10000       highs             OPTIMAL    obj=-0.01        time=0.0101s
+wallB_n10000       mosek_presolve    OPTIMAL    obj=-0.005       time=0.0018s
+wallB_n10000       mosek_nopresolve  OPTIMAL    obj=-0.005       time=0.0117s
+wallB_n10000       highs             OPTIMAL    obj=-0.005       time=0.0096s
+wallA_n30000       mosek_presolve    OPTIMAL    obj=-0.01        time=0.0054s
+wallA_n30000       mosek_nopresolve  OPTIMAL    obj=-0.01        time=0.0383s
+wallA_n30000       highs             OPTIMAL    obj=-0.01        time=0.0289s
+wallB_n30000       mosek_presolve    OPTIMAL    obj=-0.002886751345948129 time=0.0046s
+wallB_n30000       mosek_nopresolve  OPTIMAL    obj=-0.002886751345948129 time=0.0410s
+wallB_n30000       highs             OPTIMAL    obj=-0.002886751345948129 time=0.0284s
+wallA_n100000      mosek_presolve    OPTIMAL    obj=-0.01        time=0.0234s
+wallA_n100000      mosek_nopresolve  OPTIMAL    obj=-0.01        time=0.1507s
+wallA_n100000      highs             OPTIMAL    obj=-0.01        time=0.0963s
+wallB_n100000      mosek_presolve    OPTIMAL    obj=-0.0015811388300841895 time=0.0191s
+wallB_n100000      mosek_nopresolve  OPTIMAL    obj=-0.0015811388300841895 time=0.1425s
+wallB_n100000      highs             OPTIMAL    obj=-0.0015811388300841895 time=0.1065s
+wallA_n300000      mosek_presolve    OPTIMAL    obj=-0.01        time=0.0777s
+wallA_n300000      mosek_nopresolve  OPTIMAL    obj=-0.01        time=0.5089s
+wallA_n300000      highs             OPTIMAL    obj=-0.01        time=0.4118s
+wallB_n300000      mosek_presolve    OPTIMAL    obj=-0.0009128709291752768 time=0.0658s
+wallB_n300000      mosek_nopresolve  OPTIMAL    obj=-0.0009128709291752768 time=0.4955s
+wallB_n300000      highs             OPTIMAL    obj=-0.0009128709291752768 time=0.3558s
+wallA_n1000000     mosek_presolve    OPTIMAL    obj=-0.01        time=0.2649s
+wallA_n1000000     mosek_nopresolve  OPTIMAL    obj=-0.01        time=1.8545s
+wallA_n1000000     highs             OPTIMAL    obj=-0.01        time=1.4633s
+wallB_n1000000     mosek_presolve    OPTIMAL    obj=-0.0005      time=0.2164s
+wallB_n1000000     mosek_nopresolve  OPTIMAL    obj=-0.0005      time=2.0426s
+wallB_n1000000     highs             OPTIMAL    obj=-0.0005      time=1.2462s
+
+Results: ./wall_results\wall_commercial.csv

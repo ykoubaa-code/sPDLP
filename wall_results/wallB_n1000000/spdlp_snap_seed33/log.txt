@@ -1,0 +1,46 @@
+┌ Warning: Package FirstOrderLp does not have JSON3 in its dependencies:
+│ - If you have FirstOrderLp checked out for development and have
+│   added JSON3 as a dependency but haven't updated your primary
+│   environment's manifest file, try `Pkg.resolve()`.
+│ - Otherwise you may need to report an issue with FirstOrderLp
+└ Loading JSON3 into FirstOrderLp from project dependency, future warnings for FirstOrderLp are suppressed.
+1 constraints involving exactly a single variable
+Instance: wallB_n1000000
+
+===== BEFORE RESTART =====
+7       5.0e+01  9.1e+00 | 3.2e+04  0.0e+00   5.4e+07 | -8.0e-10  4.7e+02  1.1e+02 | 6.4e-02 0.0e+00 1.0e+00 |
+
+===== RESTART POINT =====
+Target 1.00e-01 reached at iteration 8 and time 1.32e+01 
+Target 1.00e-02 reached at iteration 8 and time 1.32e+01 
+Target 1.00e-03 reached at iteration 8 and time 1.32e+01 
+
+===== AFTER RESTART =====
+8       5.3e+01  1.3e+01 | 0.0e+00  0.0e+00   5.0e-04 | -1.6e-09  6.0e+02  0.0e+00 | 0.0e+00 0.0e+00 5.0e-04 |
+
+===== BEFORE RESTART =====
+8       5.3e+01  1.3e+01 | 0.0e+00  0.0e+00   5.0e-04 | -1.6e-09  6.0e+02  0.0e+00 | 0.0e+00 0.0e+00 5.0e-04 |
+
+===== RESTART POINT =====
+
+===== AFTER RESTART =====
+9       5.6e+01  1.6e+01 | 0.0e+00  0.0e+00   5.0e-04 | -1.8e-09  6.0e+02  0.0e+00 | 0.0e+00 0.0e+00 5.0e-04 |
+
+===== BEFORE RESTART =====
+80      1.3e+02  2.0e+01 | 0.0e+00  0.0e+00   5.0e-04 | -8.9e-09  6.0e+02  0.0e+00 | 0.0e+00 0.0e+00 5.0e-04 |
+
+===== RESTART POINT =====
+
+===== AFTER RESTART =====
+120     1.7e+02  2.4e+01 | 0.0e+00  0.0e+00   5.0e-04 | -2.0e-08  6.0e+02  0.0e+00 | 0.0e+00 0.0e+00 5.0e-04 |
+
+===== BEFORE RESTART =====
+160     2.2e+02  2.5e+01 | 0.0e+00  0.0e+00   5.0e-04 | -2.4e-08  6.0e+02  0.0e+00 | 0.0e+00 0.0e+00 5.0e-04 |
+
+===== RESTART POINT =====
+Target 1.00e-04 reached at iteration 200 and time 2.94e+01 
+
+===== AFTER RESTART =====
+200     2.6e+02  2.9e+01 | 0.0e+00  0.0e+00   0.0e+00 | -5.0e-04  6.0e+02  0.0e+00 | 0.0e+00 0.0e+00 0.0e+00 |
+Terminated after 201 iterations: OPTIMAL
+Elapsed time: 31.3879257 sec

@@ -1094,25 +1094,29 @@ function optimize(
         display_iteration_stats(current_iteration_stats, params.verbosity)
       
         # 2 RESTART POINT (NEW)
-        restart_point_stats = evaluate_unscaled_iteration_stats(
-          scaled_problem,
-          qp_cache,
-          params.termination_criteria,
-          false,
-          solver_state.current_primal_solution,
-          solver_state.current_dual_solution,
-          iteration,
-          time() - start_time,
-          solver_state.cumulative_kkt_passes,
-          termination_criteria.eps_optimal_absolute,
-          termination_criteria.eps_optimal_relative,
-          solver_state.step_size,
-          solver_state.primal_weight,
-          POINT_TYPE_CURRENT_ITERATE,
-        )
-      
+        # The header is always printed (run_wall.py counts restarts with it);
+        # the statistics of the restart point are only for display, so they
+        # are computed only at verbosity >= 2.
         println("\n===== RESTART POINT =====")
-        display_iteration_stats(restart_point_stats, params.verbosity)
+        if params.verbosity >= 2
+          restart_point_stats = evaluate_unscaled_iteration_stats(
+            scaled_problem,
+            qp_cache,
+            params.termination_criteria,
+            false,
+            solver_state.current_primal_solution,
+            solver_state.current_dual_solution,
+            iteration,
+            time() - start_time,
+            solver_state.cumulative_kkt_passes,
+            termination_criteria.eps_optimal_absolute,
+            termination_criteria.eps_optimal_relative,
+            solver_state.step_size,
+            solver_state.primal_weight,
+            POINT_TYPE_CURRENT_ITERATE,
+          )
+          display_iteration_stats(restart_point_stats, params.verbosity)
+        end
             
         force_print_next_iteration = true
         force_evaluate_next_iteration = true

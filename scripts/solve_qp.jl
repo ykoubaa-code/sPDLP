@@ -484,7 +484,7 @@ function parse_command_line()
       "Minimum restart probability p_min used by " *
       "stochastic_restart_best_destination."
     arg_type = Float64
-    default = 0.0003
+    default = 0.003
 
     "--best_destination_reff_divisor"
     help =
@@ -509,6 +509,22 @@ function parse_command_line()
     help = "Seed for the RNG used by stochastic restarts."
     arg_type = Int64
     default = 2
+
+    "--with_snapping"
+    help = 
+    "each coordinate whose reduced cost is negative, respectively positive," * 
+    "is moved, independently with probability one half, to its upper," *
+    "respectively lower, bound when that bound is finite."
+    arg_type = Bool
+    default = false
+
+    "--snap_only"
+    help =
+      "If true, every stochastic restart moves to the snapped candidate " *
+      "instead of the lowest-score candidate. Implies --with_snapping true."
+    arg_type = Bool
+    default = false
+
   end
 
   return ArgParse.parse_args(arg_parse)
@@ -570,6 +586,8 @@ function main()
       parsed_args["best_destination_reff_divisor"],
     best_destination_near_convergence_multiple =
       parsed_args["best_destination_near_convergence_multiple"],
+    snapping = parsed_args["with_snapping"],
+    snap_only = parsed_args["snap_only"],
   )
 
     pock_chambolle_alpha = nothing

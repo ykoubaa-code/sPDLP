@@ -48,7 +48,7 @@ from pathlib import Path
 # ===========================================================================
 
 JULIA = (
-    r"C:\Users\user_name\.julia\juliaup"
+    r"C:\Users\ykoubaa\.julia\juliaup"
     r"\julia-1.6.7+0.x64.w64.mingw32\bin\julia.exe"
 )
 
@@ -56,11 +56,11 @@ JULIA = (
 #
 # If you later move them into another directory, change this line, e.g.
 # instances_dir = Path("./new_instances")
-instances_dir = Path("./Final_check")
+instances_dir = Path("./benchmarking/tune")
 
 
 # All experiment results go here.
-output_root = Path("./check_instances")
+output_root = Path("./snap_only_check")
 output_root.mkdir(parents=True, exist_ok=True)
 
 
@@ -74,7 +74,8 @@ REFF_DIVISOR = 3
 P_MAX = 0.7
 P_MIN = 0.003
 CUTOFF = 2.5
-
+WITHSNAP = False
+SNAPONLY = True
 
 COMMON_FLAGS = [
     "--time_sec_limit", "3600",
@@ -94,6 +95,8 @@ TREATMENT_FLAGS = [
     "--stochastic_restart_probability_low", str(P_MIN),
     "--best_destination_reff_divisor", str(REFF_DIVISOR),
     "--best_destination_near_convergence_multiple", str(CUTOFF),
+    "--with_snapping", str(WITHSNAP).lower(),
+    "--snap_only", str(SNAPONLY).lower(),
 ]
 
 

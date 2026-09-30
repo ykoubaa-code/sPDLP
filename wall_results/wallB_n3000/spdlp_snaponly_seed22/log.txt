@@ -1,0 +1,70 @@
+┌ Warning: Package FirstOrderLp does not have JSON3 in its dependencies:
+│ - If you have FirstOrderLp checked out for development and have
+│   added JSON3 as a dependency but haven't updated your primary
+│   environment's manifest file, try `Pkg.resolve()`.
+│ - Otherwise you may need to report an issue with FirstOrderLp
+└ Loading JSON3 into FirstOrderLp from project dependency, future warnings for FirstOrderLp are suppressed.
+1 constraints involving exactly a single variable
+Instance: wallB_n3000
+
+===== BEFORE RESTART =====
+40      8.3e+01  1.7e-01 | 0.0e+00  0.0e+00   1.5e+03 | -2.5e-05  3.2e+01  1.0e+00 | 0.0e+00 0.0e+00 1.0e+00 |
+
+===== RESTART POINT =====
+Target 1.00e-01 reached at iteration 80 and time 6.78e-01 
+Target 1.00e-02 reached at iteration 80 and time 6.78e-01 
+
+===== AFTER RESTART =====
+80      1.2e+02  6.8e-01 | 0.0e+00  0.0e+00   9.1e-03 | -7.4e-05  3.3e+01  0.0e+00 | 0.0e+00 0.0e+00 9.0e-03 |
+
+===== BEFORE RESTART =====
+200     2.5e+02  9.3e-01 | 0.0e+00  0.0e+00   9.0e-03 | -1.5e-04  3.3e+01  0.0e+00 | 0.0e+00 0.0e+00 8.9e-03 |
+
+===== RESTART POINT =====
+
+===== AFTER RESTART =====
+240     2.9e+02  9.6e-01 | 0.0e+00  0.0e+00   8.9e-03 | -2.7e-04  3.3e+01  0.0e+00 | 0.0e+00 0.0e+00 8.8e-03 |
+
+===== BEFORE RESTART =====
+360     4.2e+02  1.0e+00 | 0.0e+00  0.0e+00   8.8e-03 | -3.4e-04  3.3e+01  0.0e+00 | 0.0e+00 0.0e+00 8.7e-03 |
+
+===== RESTART POINT =====
+
+===== AFTER RESTART =====
+400     4.6e+02  1.0e+00 | 0.0e+00  0.0e+00   8.7e-03 | -4.6e-04  3.3e+01  0.0e+00 | 0.0e+00 0.0e+00 8.6e-03 |
+
+===== BEFORE RESTART =====
+400     4.6e+02  1.0e+00 | 0.0e+00  0.0e+00   8.7e-03 | -4.6e-04  3.3e+01  0.0e+00 | 0.0e+00 0.0e+00 8.6e-03 |
+
+===== RESTART POINT =====
+
+===== AFTER RESTART =====
+440     5.0e+02  1.1e+00 | 0.0e+00  0.0e+00   8.6e-03 | -5.1e-04  3.3e+01  0.0e+00 | 0.0e+00 0.0e+00 8.5e-03 |
+
+===== BEFORE RESTART =====
+440     5.0e+02  1.1e+00 | 0.0e+00  0.0e+00   8.6e-03 | -5.1e-04  3.3e+01  0.0e+00 | 0.0e+00 0.0e+00 8.5e-03 |
+
+===== RESTART POINT =====
+
+===== AFTER RESTART =====
+480     5.4e+02  1.1e+00 | 0.0e+00  0.0e+00   8.6e-03 | -5.6e-04  3.3e+01  0.0e+00 | 0.0e+00 0.0e+00 8.5e-03 |
+
+===== BEFORE RESTART =====
+480     5.4e+02  1.1e+00 | 0.0e+00  0.0e+00   8.6e-03 | -5.6e-04  3.3e+01  0.0e+00 | 0.0e+00 0.0e+00 8.5e-03 |
+
+===== RESTART POINT =====
+
+===== AFTER RESTART =====
+520     5.9e+02  1.1e+00 | 0.0e+00  0.0e+00   8.5e-03 | -6.1e-04  3.3e+01  0.0e+00 | 0.0e+00 0.0e+00 8.4e-03 |
+
+===== BEFORE RESTART =====
+600     6.7e+02  1.1e+00 | 0.0e+00  0.0e+00   8.5e-03 | -6.6e-04  3.3e+01  0.0e+00 | 0.0e+00 0.0e+00 8.4e-03 |
+
+===== RESTART POINT =====
+Target 1.00e-03 reached at iteration 640 and time 1.16e+00 
+Target 1.00e-04 reached at iteration 640 and time 1.16e+00 
+
+===== AFTER RESTART =====
+640     7.1e+02  1.2e+00 | 0.0e+00  0.0e+00   0.0e+00 | -9.1e-03  3.3e+01  0.0e+00 | 0.0e+00 0.0e+00 0.0e+00 |
+Terminated after 641 iterations: OPTIMAL
+Elapsed time: 3.1366101 sec
