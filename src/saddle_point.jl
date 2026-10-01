@@ -1045,41 +1045,45 @@ if restart_params.restart_scheme == STOCHASTIC_RESTART_BEST_DESTINATION
     #     random interpolation
     #     snapping
     # ------------------------------------------------------------
-
-    score_avg = restart_score(
-      scaled_problem,
-      qp_cache,
-      termination_criteria,
-      avg_primal_solution,
-      avg_dual_solution,
-      step_size,
-      primal_weight,
-    )
-    score_current = restart_score(
-      scaled_problem,
-      qp_cache,
-      termination_criteria,
-      current_primal_solution,
-      current_dual_solution,
-      step_size,
-      primal_weight,
-    )
     theta = rand()
-    interp_primal =
-      theta .* avg_primal_solution .+
-      (1.0 - theta) .* current_primal_solution
-    interp_dual =
-      theta .* avg_dual_solution .+
-      (1.0 - theta) .* current_dual_solution
-    score_interp = restart_score(
-      scaled_problem,
-      qp_cache,
-      termination_criteria,
-      interp_primal,
-      interp_dual,
-      step_size,
-      primal_weight,
-    )
+    
+    if !restart_params.snap_only
+      score_avg = restart_score(
+        scaled_problem,
+        qp_cache,
+        termination_criteria,
+        avg_primal_solution,
+        avg_dual_solution,
+        step_size,
+        primal_weight,
+      )
+      score_current = restart_score(
+        scaled_problem,
+        qp_cache,
+        termination_criteria,
+        current_primal_solution,
+        current_dual_solution,
+        step_size,
+        primal_weight,
+      )
+      
+      interp_primal =
+        theta .* avg_primal_solution .+
+        (1.0 - theta) .* current_primal_solution
+      interp_dual =
+        theta .* avg_dual_solution .+
+        (1.0 - theta) .* current_dual_solution
+      score_interp = restart_score(
+        scaled_problem,
+        qp_cache,
+        termination_criteria,
+        interp_primal,
+        interp_dual,
+        step_size,
+        primal_weight,
+      )
+    end
+
     if (restart_params.snapping) 
       primal_gradient = compute_primal_gradient(
         problem, current_primal_solution,
@@ -1104,34 +1108,32 @@ if restart_params.restart_scheme == STOCHASTIC_RESTART_BEST_DESTINATION
         end
       end
       
-      score_snap = restart_score(
-        scaled_problem,
-        qp_cache,
-        termination_criteria,
-        x_snap,
-        current_dual_solution,
-        step_size,
-        primal_weight,
-      )
+      if !restart_params.snap_only
+        score_snap = restart_score(
+          scaled_problem,
+          qp_cache,
+          termination_criteria,
+          x_snap,
+          current_dual_solution,
+          step_size,
+          primal_weight,
+        )
+      end
  
     end
 
     # ------------------------------------------------------------
     # 7. Pick destination with smallest KKT score
     # ------------------------------------------------------------
-    scores = [score_avg, score_current, score_interp]
-    
-    if restart_params.snapping
-      push!(scores, score_snap)   
-    end
-        
     if restart_params.snap_only
       best_choice = 4             # always the snapped candidate
     else
+      scores = [score_avg, score_current, score_interp]
+      if restart_params.snapping
+        push!(scores, score_snap)
+      end
       best_choice = argmin(scores)
     end
-
-
 
 
     # ------------------------------------------------------------
