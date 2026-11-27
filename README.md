@@ -43,6 +43,7 @@ kept in [README_FirstOrderLp.md](README_FirstOrderLp.md).
 | Command-line interface | [scripts/solve_qp.jl](scripts/solve_qp.jl) |
 | Benchmark of Section 7 (Tables 2–3, Figure 2) | [run_spdlp.py](run_spdlp.py), instance lists in [benchmarking/](benchmarking/) |
 | Plateau-and-wall family (Section 1.1, Theorem 1, Figure 1, Appendix C) | [gen_wall_instances/](gen_wall_instances/), [run_wall.py](run_wall.py), [run_wall_mosek.jl](run_wall_mosek.jl) |
+| PageRank with coupled walls (Appendix C.4) | [gen_wall_instances/gen_pagerank_wall.py](gen_wall_instances/gen_pagerank_wall.py), [run_wall_mosek_native.jl](run_wall_mosek_native.jl), [output/c4_communities/scripts/](output/c4_communities/scripts/) |
 
 ---
 
@@ -91,6 +92,16 @@ julia +1.11 -e 'using Pkg; Pkg.add(["JuMP", "MosekTools", "HiGHS"])'
 
 This environment is separate from the Julia 1.6.7 environment of the solver.
 
+The PageRank instances use
+[run_wall_mosek_native.jl](run_wall_mosek_native.jl) instead, which calls
+the native MPS readers of MOSEK and HiGHS (building a JuMP model takes far
+more memory at large N). It needs `Mosek` and `HiGHS` in the same Julia 1.11
+environment:
+
+```bash
+julia +1.11 -e 'using Pkg; Pkg.add(["Mosek", "HiGHS"])'
+```
+
 ### 2.4 Path to Julia in the drivers
 
 The Python drivers call Julia through an absolute path set at the top of
@@ -101,7 +112,7 @@ each file. Edit these lines before running:
 | [run_spdlp.py](run_spdlp.py) | `JULIA` | 1.6.7 |
 | [run_wall.py](run_wall.py) | `JULIA` | 1.6.7 |
 | [run_wall.py](run_wall.py) | `JULIA_MOSEK` | 1.11 (MOSEK/HiGHS step) |
-
+| [output/c4_communities/scripts/](output/c4_communities/scripts/)`*.ps1` | `$J16`, `$J11` | 1.6.7 (solver), 1.11 (MOSEK/HiGHS) |
 To find the path of an installed version:
 `julia +1.6.7 -e 'println(Sys.BINDIR)'` (then append `julia` or
 `julia.exe`).
@@ -379,6 +390,70 @@ Figure 1 is in
 
 ```bash
 python gen_wall_instances/check_wall_pdhg.py gen_wall_instances/wall*_n*.mps
+```
+
+### 6.3 PageRank with coupled walls (Appendix C.4)
+
+**The instances.** A PageRank block (Nesterov 2014) on a graph of `N`
+nodes made of two Barabási–Albert communities of `N/2` nodes joined by 50
+random cross edges, with `k` wall variables `w_l ∈ [0, 1]` of cost `−δ`.
+Wall `l` enters two PageRank rows, one in each community, with
+coefficients `−ε` and `+ε`, so it moves restart probability from one
+community to the other. Every `w ∈ [0, 1]^k` is feasible and the optimum is
+`w = 1`, of value `−k·δ`. With `--free_x` the bounds `x ≥ 0` are dropped
+(they are implied by the PageRank rows), so snapping can move only the
+walls. The docstring of
+[gen_wall_instances/gen_pagerank_wall.py](gen_wall_instances/gen_pagerank_wall.py)
+gives the full model. One instance of the appendix:
+
+```bash
+python gen_wall_instances/gen_pagerank_wall.py --nodes 10000 --l1_scale one \
+  --free_x --walls 8 --delta 0.001 --coupling balanced --communities 50 \
+  --outdir output/c4_communities/runs
+```
+
+This writes `pagerank_n10000_l1one_free_com50_bal_w8.mps`.
+[output/c4_communities/scripts/check_properties.jl](output/c4_communities/scripts/check_properties.jl)
+checks the properties the appendix uses (`‖K‖₂` against `√N`, the PageRank
+vector, the reduced cost `−δ` of every wall):
+
+```bash
+julia +1.6.7 --project=scripts output/c4_communities/scripts/check_properties.jl \
+  output/c4_communities/runs/pagerank_n10000_l1one_free_com50_bal_w8.mps
+```
+
+**The runs.** The batch scripts are PowerShell; set `$J16` and `$J11` at
+the top of each (section 2.4). They generate the missing instances, skip
+every run that already has a result, and run one job at a time so that
+timings are not shared. Every PDLP run uses the settings of Theorem 1
+(section 6.2), `ε = 10⁻⁴`, a one-hour limit and a limit of 10⁶ iterations.
+
+| Script | What it runs |
+|---|---|
+| [c4com_table.ps1](output/c4_communities/scripts/c4com_table.ps1) | `N ∈ {10⁴, 3·10⁴, 10⁵}`, `k ∈ {1, 8, 32}`: sPDLP with snapping (seeds 11, 22, 33), sPDLP (seed 11), PDLP, MOSEK and HiGHS |
+| [c4com_large.ps1](output/c4_communities/scripts/c4com_large.ps1) | `N ∈ {3·10⁵, 5·10⁵, 7·10⁵, 10⁶}`, same configurations without HiGHS |
+| [c4com_mosek1t.ps1](output/c4_communities/scripts/c4com_mosek1t.ps1) | MOSEK on a single thread, as PDLP, for `N ≤ 10⁵` |
+| [peakmem_cap.ps1](output/c4_communities/scripts/peakmem_cap.ps1) | helper: runs one job, records its peak memory and stops it above 13 GB of working set or 32 GB committed |
+
+```powershell
+& .\output\c4_communities\scripts\c4com_table.ps1
+& .\output\c4_communities\scripts\c4com_large.ps1
+& .\output\c4_communities\scripts\c4com_mosek1t.ps1
+```
+
+Once a solver stops without optimality at some size (time limit, iteration
+limit or out of memory), it is not run at larger sizes and the failure is
+recorded in `<instance>_<label>.skipped`. A run that reports optimality with
+an objective more than `10⁻³` (relative) from `−k·δ` counts as a failure:
+sPDLP and PDLP without snapping sometimes stop on the plateau with `w ≈ 0.9`.
+
+**The table.**
+[table_rows.py](output/c4_communities/scripts/table_rows.py) reads the run
+folders and writes the body of the table into
+[output/c4_communities/c4_communities.tex](output/c4_communities/c4_communities.tex):
+
+```bash
+python output/c4_communities/scripts/table_rows.py
 ```
 
 ---
