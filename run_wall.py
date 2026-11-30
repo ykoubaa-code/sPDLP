@@ -45,16 +45,18 @@ from pathlib import Path
 # Paths
 # ===========================================================================
 
-# Julia 1.6.7 runs the FirstOrderLp solver (PDLP / sPDLP).
-JULIA = (
-    r"C:\Users\ykoubaa\.julia\juliaup"
-    r"\julia-1.6.7+0.x64.w64.mingw32\bin\julia.exe"
+# Julia 1.6.7 runs the FirstOrderLp solver (PDLP / sPDLP).  Both paths are
+# those of juliaup on Windows; change them to your executables (README,
+# section 2.4).
+JULIA = str(
+    Path.home() / ".julia" / "juliaup"
+    / "julia-1.6.7+0.x64.w64.mingw32" / "bin" / "julia.exe"
 )
 
 # Julia 1.11 (with JuMP, MosekTools and HiGHS) runs run_wall_mosek.jl.
-JULIA_MOSEK = (
-    r"C:\Users\ykoubaa\.julia\juliaup"
-    r"\julia-1.11.8+0.x64.w64.mingw32\bin\julia.exe"
+JULIA_MOSEK = str(
+    Path.home() / ".julia" / "juliaup"
+    / "julia-1.11.8+0.x64.w64.mingw32" / "bin" / "julia.exe"
 )
 MOSEK_SCRIPT = Path("./run_wall_mosek.jl").resolve()
 

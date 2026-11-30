@@ -13,8 +13,9 @@ param([int[]]$Sizes = @(300000, 500000, 700000, 1000000))
 $C4 = Split-Path $PSScriptRoot
 $REPO = Split-Path (Split-Path $C4)
 $DIR = "$C4\runs"
-$J16 = "C:\Users\ykoubaa\.julia\juliaup\julia-1.6.7+0.x64.w64.mingw32\bin\julia.exe"
-$J11 = "C:\Users\ykoubaa\.julia\juliaup\julia-1.11.8+0.x64.w64.mingw32\bin\julia.exe"
+# Julia 1.6.7 (solver) and 1.11 (MOSEK, HiGHS) as installed by juliaup.
+$J16 = "$env:USERPROFILE\.julia\juliaup\julia-1.6.7+0.x64.w64.mingw32\bin\julia.exe"
+$J11 = "$env:USERPROFILE\.julia\juliaup\julia-1.11.8+0.x64.w64.mingw32\bin\julia.exe"
 $TH = "--l_inf_ruiz_iterations 0 --l2_norm_rescaling false --pock_chambolle_rescaling false --step_size_policy constant --scale_invariant_initial_primal_weight false --primal_importance 1.0 --primal_weight_update_smoothing 0.0"
 $CF = "--method pdhg --verbosity 1 --relative_optimality_tol 1e-4 --absolute_optimality_tol 1e-4 --iteration_limit 1000000 --time_sec_limit 3600 $TH"
 # The functions below read the current size $N of the loop at the end.

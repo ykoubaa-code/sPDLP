@@ -1,0 +1,17 @@
+# The 14 instances on which the sPDLP hyperparameters were chosen by grid
+# search (Appendix G of the paper).  All of them are also in
+# spdlp_benchmark_instance_list.
+30n20b8
+aflow40b
+air04
+danoint
+dfn-gwin-UUM
+eil33-2
+eilB101
+lectsched-4-obj
+macrophage
+mcsched
+ran16x16
+reblock67
+rmatr100-p10
+rmine6

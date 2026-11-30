@@ -47,20 +47,21 @@ from pathlib import Path
 # Paths
 # ===========================================================================
 
-JULIA = (
-    r"C:\Users\ykoubaa\.julia\juliaup"
-    r"\julia-1.6.7+0.x64.w64.mingw32\bin\julia.exe"
+# Julia 1.6.7 as installed by juliaup on Windows; change it to the path of
+# your Julia 1.6.7 executable (README, section 2.4).
+JULIA = str(
+    Path.home() / ".julia" / "juliaup"
+    / "julia-1.6.7+0.x64.w64.mingw32" / "bin" / "julia.exe"
 )
 
-# Your wallA / wallB .mps files are in the current FirstOrderLp directory.
-#
-# If you later move them into another directory, change this line, e.g.
-# instances_dir = Path("./new_instances")
-instances_dir = Path("./benchmarking/tune")
+# The <name>.mps.gz files of the instances to solve: the 68 instances of
+# benchmarking/spdlp_benchmark_instance_list for Section 7, or the 14 of
+# benchmarking/spdlp_tuning_instance_list for the tuning.
+instances_dir = Path("./instances")
 
 
 # All experiment results go here.
-output_root = Path("./snap_only_check")
+output_root = Path("./results_benchmark")
 output_root.mkdir(parents=True, exist_ok=True)
 
 
@@ -74,8 +75,10 @@ REFF_DIVISOR = 3
 P_MAX = 0.7
 P_MIN = 0.003
 CUTOFF = 2.5
+# Section 7: both False.  WITHSNAP = True gives sPDLP with snapping
+# (Appendix G.1), SNAPONLY = True the snap-only ablation.
 WITHSNAP = False
-SNAPONLY = True
+SNAPONLY = False
 
 COMMON_FLAGS = [
     "--time_sec_limit", "3600",

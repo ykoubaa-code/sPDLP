@@ -7,7 +7,8 @@
 $C4 = Split-Path $PSScriptRoot
 $REPO = Split-Path (Split-Path $C4)
 $DIR = "$C4\mosek_1thread"
-$J11 = "C:\Users\ykoubaa\.julia\juliaup\julia-1.11.8+0.x64.w64.mingw32\bin\julia.exe"
+# Julia 1.11 (MOSEK) as installed by juliaup.
+$J11 = "$env:USERPROFILE\.julia\juliaup\julia-1.11.8+0.x64.w64.mingw32\bin\julia.exe"
 New-Item -ItemType Directory -Force $DIR | Out-Null
 foreach ($size in 10000, 30000, 100000) {
   foreach ($walls in 1, 8, 32) {
