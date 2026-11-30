@@ -43,7 +43,7 @@ kept in [README_FirstOrderLp.md](README_FirstOrderLp.md).
 | Command-line interface | [scripts/solve_qp.jl](scripts/solve_qp.jl) |
 | Benchmark of Section 7 (Tables 2–3, Figure 2) | [run_spdlp.py](run_spdlp.py), instance lists in [benchmarking/](benchmarking/) |
 | Plateau-and-wall family (Section 1.1, Theorem 1, Figure 1, Appendix C) | [gen_wall_instances/](gen_wall_instances/), [run_wall.py](run_wall.py), [run_wall_mosek.jl](run_wall_mosek.jl) |
-| PageRank with coupled walls (Appendix C.4) | [gen_wall_instances/gen_pagerank_wall.py](gen_wall_instances/gen_pagerank_wall.py), [run_wall_mosek_native.jl](run_wall_mosek_native.jl), [output/c4_communities/scripts/](output/c4_communities/scripts/) |
+| PageRank LPs with coupled walls (appendix of that name) | [gen_wall_instances/gen_pagerank_wall.py](gen_wall_instances/gen_pagerank_wall.py), [run_wall_mosek_native.jl](run_wall_mosek_native.jl), [output/c4_communities/scripts/](output/c4_communities/scripts/) |
 
 ---
 
@@ -392,7 +392,7 @@ Figure 1 is in
 python gen_wall_instances/check_wall_pdhg.py gen_wall_instances/wall*_n*.mps
 ```
 
-### 6.3 PageRank with coupled walls (Appendix C.4)
+### 6.3 PageRank LPs with coupled walls (appendix)
 
 **The instances.** A PageRank block (Nesterov 2014) on a graph of `N`
 nodes made of two Barabási–Albert communities of `N/2` nodes joined by 50
@@ -449,8 +449,7 @@ sPDLP and PDLP without snapping sometimes stop on the plateau with `w ≈ 0.9`.
 
 **The table.**
 [table_rows.py](output/c4_communities/scripts/table_rows.py) reads the run
-folders and writes the body of the table into
-[output/c4_communities/c4_communities.tex](output/c4_communities/c4_communities.tex):
+folders and prints the rows of the table of the appendix, in LaTeX:
 
 ```bash
 python output/c4_communities/scripts/table_rows.py
