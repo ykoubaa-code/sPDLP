@@ -44,6 +44,7 @@ kept in [README_FirstOrderLp.md](README_FirstOrderLp.md).
 | Benchmark of Section 7 (Tables 2–3, Figure 2) | [run_spdlp.py](run_spdlp.py), instance lists in [benchmarking/](benchmarking/) |
 | Plateau-and-wall family (Section 1.1, Theorem 1, Figure 1, Appendix C) | [gen_wall_instances/](gen_wall_instances/), [run_wall.py](run_wall.py), [run_wall_mosek.jl](run_wall_mosek.jl) |
 | PageRank LPs with coupled walls (appendix of that name) | [gen_wall_instances/gen_pagerank_wall.py](gen_wall_instances/gen_pagerank_wall.py), [run_wall_mosek_native.jl](run_wall_mosek_native.jl), [output/c4_communities/scripts/](output/c4_communities/scripts/) |
+| Controlled test on danoint (Appendix G.2) | branch [`danoint-g2`](../../tree/danoint-g2), see its `README_G2.md` |
 
 ---
 
