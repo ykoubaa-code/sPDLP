@@ -31,12 +31,20 @@ RestartChoice specifies whether a restart was performed on a given iteration.
   picking the restart point to be the current iterate.
 - `RESTART_CHOICE_RESTART_TO_AVERAGE`: The algorithm is restarted at the average
   of iterates since the last restart.
+- `RESTART_CHOICE_EMERGENCY_FALLBACK`: PURE_STOCHASTIC_STATE only, opt-in and
+  off by default. The solver has detected a large multiplicative KKT-score
+  deterioration (s_k / s_{k-lag} exceeding a configured trigger) and has
+  restarted to the best point seen so far, ALSO resetting primal_weight and
+  step_size to the values recorded at that best point -- unlike every other
+  restart choice, which leaves primal_weight/step_size to the caller's normal
+  compute_new_primal_weight update.
 """
 @enum RestartChoice begin
   RESTART_CHOICE_UNSPECIFIED
   RESTART_CHOICE_NO_RESTART
   RESTART_CHOICE_WEIGHTED_AVERAGE_RESET
   RESTART_CHOICE_RESTART_TO_AVERAGE
+  RESTART_CHOICE_EMERGENCY_FALLBACK
 end
 
 """

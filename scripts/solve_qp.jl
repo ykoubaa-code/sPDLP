@@ -311,10 +311,110 @@ function parse_command_line()
     "--restart_scheme"
     help =
       "Supported steps: {no_restart, fixed_frequency, " *
-      "adaptive_normalized, adaptive_localized, adaptive_distance, stochastic_restart}. " *
-      "See FirstOrderLp.RestartScheme enum for detailed documentation."
+      "adaptive_normalized, adaptive_localized, adaptive_distance, stochastic_restart, " *
+      "renewal_stochastic_threshold}. See FirstOrderLp.RestartScheme enum for " *
+      "detailed documentation. renewal_stochastic_threshold is the frozen " *
+      "final method: standard PDHG + r_k = p_k * 1{R_k > tau_k}."
     arg_type = String
     default = "adaptive_normalized"
+
+    "--renewal_policy_mode"
+    help =
+      "Only used when --restart_scheme = renewal_stochastic_threshold. " *
+      "Supported: {threshold, constant, deterministic_threshold}. `threshold` " *
+      "is the frozen final method; `constant` and `deterministic_threshold` " *
+      "are ablation-only variants. See FirstOrderLp.RenewalPolicyMode."
+    arg_type = String
+    default = "threshold"
+
+    "--renewal_p0"
+    help =
+      "Bootstrap restart probability p0, used as p_k until " *
+      "--renewal_min_samples local hitting-time samples exist. A single " *
+      "global value -- not meant to be tuned per instance."
+    arg_type = Float64
+    default = 0.05
+
+    "--renewal_q"
+    help =
+      "Fixed quantile level q defining tau_k = the empirical q-quantile of " *
+      "the online R_k sample. A single global hyperparameter, calibrated " *
+      "only over {0.70, 0.85, 0.95} -- never tuned per instance, and " *
+      "deliberately not coupled to p_k."
+    arg_type = Float64
+    default = 0.85
+
+    "--renewal_milestone_factor"
+    help =
+      "Multiplicative KKT-score improvement defining a local hitting-time " *
+      "milestone for the online renewal calibration."
+    arg_type = Float64
+    default = 2.0
+
+    "--renewal_N_window_size"
+    help = "M: number of recent local hitting-time samples N_i kept for the online renewal fit."
+    arg_type = Int64
+    default = 12
+
+    "--renewal_R_window_size"
+    help = "H: number of recent R_k samples kept for the online empirical quantile."
+    arg_type = Int64
+    default = 32
+
+    "--renewal_min_samples"
+    help = "M_min: minimum N_i samples required before p_k switches from p0 to p_renew."
+    arg_type = Int64
+    default = 5
+
+    "--renewal_stagnation_lag_checks"
+    help = "w_c: number of restart-checks to look back for the stagnation ratio R_k = s_k / s_{k-w_c}."
+    arg_type = Int64
+    default = 5
+
+    "--disable_artificial_restart"
+    help =
+      "If true, skips the artificial/safety-net restart trigger entirely, " *
+      "for every restart scheme. Use for mechanism diagnostics that need to " *
+      "measure a restart controller's own behavior cleanly."
+    arg_type = Bool
+    default = false
+
+    "--renewal_require_dispersion_criterion"
+    help =
+      "Only used when --restart_scheme = renewal_stochastic_threshold. If " *
+      "true, Corollary 3's exact dispersion inequality " *
+      "(Var(N) > mean(N)^2 - mean(N)) must hold before any nonzero " *
+      "p_renew is accepted."
+    arg_type = Bool
+    default = false
+
+    "--renewal_require_leave_one_out_robust"
+    help =
+      "Only used when --restart_scheme = renewal_stochastic_threshold. If " *
+      "true, a nonzero fitted p_renew is only accepted if it survives " *
+      "removing any single N_i sample (leave-one-out robustness)."
+    arg_type = Bool
+    default = false
+
+    "--renewal_use_movement_probability_when_gated"
+    help =
+      "Only used when --restart_scheme = renewal_stochastic_threshold. " *
+      "\"Idea 1\": when the renewal gate (R_k > tau_k) is active and the " *
+      "guard-filtered p_renew is positive, replace ITS MAGNITUDE with the " *
+      "movement heuristic's own probability formula instead. A pure trust " *
+      "gate, not blended -- p_renew still decides whether to act at all."
+    arg_type = Bool
+    default = false
+
+    "--renewal_bootstrap_via_movement_heuristic"
+    help =
+      "Only used when --restart_scheme = renewal_stochastic_threshold. " *
+      "Replaces the crude, deterministic, merit-blind artificial safety " *
+      "net with the movement heuristic's own probability formula during " *
+      "the bootstrap phase (while fewer than --renewal_min_samples valid " *
+      "hitting-time samples exist)."
+    arg_type = Bool
+    default = false
 
     "--restart_frequency"
     help =
@@ -575,8 +675,22 @@ function string_to_restart_scheme(restart_scheme::String)
     return FirstOrderLp.STOCHASTIC_RESTART
   elseif restart_scheme == "fixed_frequency"
     return FirstOrderLp.FIXED_FREQUENCY
+  elseif restart_scheme == "renewal_stochastic_threshold"
+    return FirstOrderLp.RENEWAL_STOCHASTIC_THRESHOLD
   else
     error("Unknown restart scheme $(restart_scheme)")
+  end
+end
+
+function string_to_renewal_policy_mode(mode::String)
+  if mode == "threshold"
+    return FirstOrderLp.RENEWAL_THRESHOLD
+  elseif mode == "constant"
+    return FirstOrderLp.RENEWAL_CONSTANT
+  elseif mode == "deterministic_threshold"
+    return FirstOrderLp.RENEWAL_DETERMINISTIC_THRESHOLD
+  else
+    error("Unknown renewal policy mode $(mode)")
   end
 end
 
@@ -636,6 +750,35 @@ function main()
       parsed_args["stochastic_restart_linesearch_alpha_min"],
       parsed_args["stochastic_restart_best_point_distance_threshold"],
       parsed_args["stochastic_restart_use_best_point_gate"],
+      string_to_renewal_policy_mode(parsed_args["renewal_policy_mode"]),
+      parsed_args["renewal_p0"],
+      parsed_args["renewal_q"],
+      parsed_args["renewal_milestone_factor"],
+      parsed_args["renewal_N_window_size"],
+      parsed_args["renewal_R_window_size"],
+      parsed_args["renewal_min_samples"],
+      parsed_args["renewal_stagnation_lag_checks"],
+      parsed_args["disable_artificial_restart"],
+      # Everything below is positional-with-default in
+      # construct_restart_parameters (no ";" keyword boundary in its
+      # definition), so these must be supplied in order, not by name --
+      # matching the exact convention used by every dev/ablation script
+      # this session. Defaults reproduced literally for fields not exposed
+      # via CLI; only dispersion/LOO/idea1/bootstrap are actually varied.
+      FirstOrderLp.RENEWAL_MERIT_STAGNATION_RATIO,  # renewal_merit_kind
+      1,                                              # renewal_min_epoch_length
+      false,                                          # renewal_disable_deterministic_trigger
+      0.0,                                            # renewal_min_relative_improvement
+      Inf,                                            # renewal_outlier_cap_multiple
+      false,                                          # renewal_use_second_order_fit
+      parsed_args["renewal_require_dispersion_criterion"],
+      false,                                          # renewal_exclude_artificial_epochs
+      parsed_args["renewal_require_leave_one_out_robust"],
+      0.5,                                            # renewal_leave_one_out_min_ratio
+      0.0,                                            # renewal_p_floor
+      10.0,                                           # renewal_p_floor_distance_multiple
+      parsed_args["renewal_use_movement_probability_when_gated"],
+      parsed_args["renewal_bootstrap_via_movement_heuristic"],
     )
 
     pock_chambolle_alpha = nothing

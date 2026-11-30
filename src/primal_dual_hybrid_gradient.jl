@@ -268,6 +268,16 @@ mutable struct PdhgSolverState
   It is only saved while using Malitsky and Pock linesearch.
   """
   ratio_step_sizes::Union{Float64,Nothing}
+
+  """
+  primal_weight as first computed at solve start (before any restart-driven
+  update). Used only when restart_params.primal_weight_bound_multiple is
+  finite, to bound compute_new_primal_weight's multiplicative drift
+  relative to a fixed reference rather than letting it compound unbounded
+  restart over restart -- see compute_new_primal_weight's docstring for the
+  confirmed mechanism this guards against.
+  """
+  initial_primal_weight::Float64
 end
 
 """
@@ -803,6 +813,14 @@ A SaddlePointOutput struct containing the solution found.
   evaluated iterations (see `termination_evaluation_frequency`); pass
   `termination_evaluation_frequency = 1` to guarantee every requested
   iteration is captured.
+- `restart_diagnostics_sink`: if given, pushes one NamedTuple at the end of
+  the solve with cheap restart-controller diagnostics -- iteration count,
+  solve time, termination status, `controller_restart_count`,
+  `artificial_restart_count`, number of local hitting-time samples
+  collected, final `p_renew`, and (for RENEWAL_STOCHASTIC_THRESHOLD) the
+  min/max/mean of the realized `p_k`, `tau_k`, and the fraction of restart
+  checks with `R_k > tau_k`. Reads only bookkeeping that already exists on
+  `last_restart_info`; does not add any per-iteration cost.
 """
 function optimize(
   params::PdhgParameters,
@@ -811,6 +829,11 @@ function optimize(
   initial_dual_solution::Union{Nothing,AbstractVector{Float64}} = nothing,
   snapshot_at::Union{Nothing,AbstractVector{Int64}} = nothing,
   snapshot_sink::Union{Nothing,Vector} = nothing,
+  restart_diagnostics_sink::Union{Nothing,Vector} = nothing,
+  renewal_event_sink::Union{Nothing,Vector} = nothing,
+  pure_stochastic_state_event_sink::Union{Nothing,Vector} = nothing,
+  fixed_law_finite_support::Union{Nothing,Vector} = nothing,
+  restart_state_sink::Union{Nothing,Vector} = nothing,
 )
   validate(original_problem)
   qp_cache = cached_quadratic_program_info(original_problem)
@@ -866,6 +889,7 @@ function optimize(
     0,                   # total_number_iterations
     nothing,             # required_ratio
     nothing,             # ratio_step_sizes
+    1.0,                 # initial_primal_weight (placeholder, set for real below)
   )
 
   if params.step_size_policy_params isa AdaptiveStepsizeParams
@@ -905,6 +929,7 @@ function optimize(
   else
     solver_state.primal_weight = params.primal_importance
   end
+  solver_state.initial_primal_weight = solver_state.primal_weight
 
   primal_weight_update_smoothing =
     params.restart_params.primal_weight_update_smoothing
@@ -914,7 +939,6 @@ function optimize(
   performance_profile_stats = initialize_performance_profile_stats()
   start_time = time()
   force_print_next_iteration = false
-  force_evaluate_next_iteration = false
   print_after_restart_label = false
   restart_point_stats = nothing
   # Basic algorithm refers to the primal and dual steps, and excludes restart
@@ -945,7 +969,7 @@ function optimize(
     # Evaluate the iteration stats at frequency
     # termination_evaluation_frequency, when the iteration_limit is reached,
     # or if a numerical error occurs at the previous iteration.
-    if force_evaluate_next_iteration || mod(iteration - 1, termination_evaluation_frequency) == 0 ||
+    if mod(iteration - 1, termination_evaluation_frequency) == 0 ||
        iteration == iteration_limit + 1 ||
        iteration <= 10 ||
        solver_state.numerical_error
@@ -977,6 +1001,8 @@ function optimize(
             avg_primal = avg_primal_solution ./
                          scaled_problem.variable_rescaling,
             avg_dual = avg_dual_solution ./ scaled_problem.constraint_rescaling,
+            primal_weight = solver_state.primal_weight,
+            step_size = solver_state.step_size,
           ),
         )
       end
@@ -1014,7 +1040,6 @@ function optimize(
         performance_profile_stats,
         current_iteration_stats,
       )
-      force_evaluate_next_iteration = false
       method_specific_stats = current_iteration_stats.method_specific_stats
       method_specific_stats["time_spent_doing_basic_algorithm"] =
         time_spent_doing_basic_algorithm
@@ -1105,6 +1130,34 @@ function optimize(
           convergence_score_log,
           "convergence_score_log.txt",
         )
+        if restart_diagnostics_sink !== nothing
+          rs = last_restart_info.renewal_state
+          push!(
+            restart_diagnostics_sink,
+            (
+              iterations = iteration - 1,
+              solve_time_sec = time() - start_time,
+              termination_reason = termination_reason,
+              controller_restart_count = last_restart_info.controller_restart_count,
+              artificial_restart_count = last_restart_info.artificial_restart_count,
+              n_hitting_time_samples = length(rs.N_window),
+              final_p_renew = rs.p_renew,
+              p_k_min = rs.p_k_count > 0 ? rs.p_k_min : nothing,
+              p_k_max = rs.p_k_count > 0 ? rs.p_k_max : nothing,
+              p_k_mean = rs.p_k_count > 0 ? rs.p_k_sum / rs.p_k_count : nothing,
+              tau_k_min = rs.tau_k_count > 0 ? rs.tau_k_min : nothing,
+              tau_k_max = rs.tau_k_count > 0 ? rs.tau_k_max : nothing,
+              tau_k_mean = rs.tau_k_count > 0 ? rs.tau_k_sum / rs.tau_k_count : nothing,
+              fraction_checks_above_threshold = rs.n_checks_total > 0 ?
+                rs.n_checks_above_threshold / rs.n_checks_total : nothing,
+              n_checks_total = rs.n_checks_total,
+              n_checks_above_threshold = rs.n_checks_above_threshold,
+              n_bootstrap_restarts = rs.n_bootstrap_restarts,
+              n_movement_proposals = rs.n_movement_proposals,
+              n_movement_vetoes = rs.n_movement_vetoes,
+            ),
+          )
+        end
         return unscaled_saddle_point_output(
           scaled_problem,
           avg_primal_solution,
@@ -1138,43 +1191,35 @@ function optimize(
         solver_state.primal_weight,
         params.verbosity,
         params.restart_params,
+        renewal_event_sink,
+        pure_stochastic_state_event_sink,
+        fixed_law_finite_support,
+        restart_state_sink,
       )
 
       if current_iteration_stats.restart_used != RESTART_CHOICE_NO_RESTART
-        
         mark_last_iteration_as_restart!(convergence_score_log)
-
-        # 1️ BEFORE RESTART (unchanged)
-        println("\n===== BEFORE RESTART =====")
-        display_iteration_stats(current_iteration_stats, params.verbosity)
-      
-        # 2 RESTART POINT (NEW)
-        restart_point_stats = evaluate_unscaled_iteration_stats(
-          scaled_problem,
-          qp_cache,
-          params.termination_criteria,
-          false,
-          solver_state.current_primal_solution,
-          solver_state.current_dual_solution,
-          iteration,
-          time() - start_time,
-          solver_state.cumulative_kkt_passes,
-          termination_criteria.eps_optimal_absolute,
-          termination_criteria.eps_optimal_relative,
-          solver_state.step_size,
-          solver_state.primal_weight,
-          POINT_TYPE_CURRENT_ITERATE,
-        )
-      
-        println("\n===== RESTART POINT =====")
-        display_iteration_stats(restart_point_stats, params.verbosity)
-            
-        force_print_next_iteration = true
-        force_evaluate_next_iteration = true
-        print_after_restart_label = true
       end
 
-      if current_iteration_stats.restart_used != RESTART_CHOICE_NO_RESTART
+      if current_iteration_stats.restart_used == RESTART_CHOICE_EMERGENCY_FALLBACK &&
+         params.restart_params.pure_stochastic_state_emergency_reset_weight
+        # Unlike every other restart choice, do NOT run the ordinary
+        # compute_new_primal_weight update here -- that update is exactly
+        # the mechanism found to compound into a runaway primal_weight in
+        # the first place (see last_restart_info's own long-standing TODO
+        # about primal-weight/restart cycling). Restore the weight and step
+        # size recorded when the best point being restarted to was itself
+        # recorded, instead. Gated on
+        # pure_stochastic_state_emergency_reset_weight so the destination
+        # reset (always-on for an emergency trigger) and the weight reset
+        # (this branch) can be tested independently -- see the 2x2
+        # decoupling ablation this flag exists for.
+        solver_state.primal_weight = last_restart_info.best_primal_weight
+        solver_state.step_size = last_restart_info.best_step_size
+        solver_state.ratio_step_sizes = 1.0
+        solver_state.current_dual_product =
+          problem.constraint_matrix' * solver_state.current_dual_solution
+      elseif current_iteration_stats.restart_used != RESTART_CHOICE_NO_RESTART
         solver_state.primal_weight = compute_new_primal_weight(
           last_restart_info,
           solver_state.primal_weight,
@@ -1187,6 +1232,18 @@ function optimize(
       #   RESTART_CHOICE_RESTART_TO_AVERAGE
         solver_state.current_dual_product =
         problem.constraint_matrix' * solver_state.current_dual_solution
+      end
+
+      if isfinite(params.restart_params.primal_weight_bound_multiple)
+        # Bounds relative to a FIXED reference (the solve's own initial
+        # primal_weight), not the previous value -- a per-step change limit
+        # would still let compute_new_primal_weight's multiplicative,
+        # self-referential update compound across many restarts. See
+        # primal_weight_bound_multiple's docstring for the confirmed
+        # mechanism this guards against.
+        lo = solver_state.initial_primal_weight / params.restart_params.primal_weight_bound_multiple
+        hi = solver_state.initial_primal_weight * params.restart_params.primal_weight_bound_multiple
+        solver_state.primal_weight = clamp(solver_state.primal_weight, lo, hi)
       end
     end
 

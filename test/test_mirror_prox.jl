@@ -41,6 +41,15 @@ function generate_mirror_prox_params(;
   stochastic_restart_linesearch_alpha_min = 1e-6,
   stochastic_restart_best_point_distance_threshold = 1e-2,
   stochastic_restart_use_best_point_gate = false,
+  renewal_policy_mode = FirstOrderLp.RENEWAL_THRESHOLD,
+  renewal_p0 = 0.05,
+  renewal_q = 0.85,
+  renewal_milestone_factor = 2.0,
+  renewal_N_window_size = 12,
+  renewal_R_window_size = 32,
+  renewal_min_samples = 5,
+  renewal_stagnation_lag_checks = 5,
+  disable_artificial_restart = false,
 )
   restart_params = FirstOrderLp.construct_restart_parameters(
     restart_scheme,
@@ -61,6 +70,15 @@ function generate_mirror_prox_params(;
     stochastic_restart_linesearch_alpha_min,
     stochastic_restart_best_point_distance_threshold,
     stochastic_restart_use_best_point_gate,
+    renewal_policy_mode,
+    renewal_p0,
+    renewal_q,
+    renewal_milestone_factor,
+    renewal_N_window_size,
+    renewal_R_window_size,
+    renewal_min_samples,
+    renewal_stagnation_lag_checks,
+    disable_artificial_restart,
   )
   parameters = FirstOrderLp.MirrorProxParameters(
     l_inf_ruiz_iterations,
