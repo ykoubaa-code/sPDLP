@@ -29,6 +29,7 @@ kept in [README_FirstOrderLp.md](README_FirstOrderLp.md).
 10. [Known limitations](#10-known-limitations)
 11. [Troubleshooting](#11-troubleshooting)
 12. [License](#12-license)
+13. [Acknowledgments](#13-acknowledgments)
 
 ---
 
@@ -557,3 +558,11 @@ counts as the original FirstOrderLp.
 
 The code is based on FirstOrderLp.jl and is distributed under the Apache
 License 2.0; see [LICENSE](LICENSE) and the headers of the source files.
+
+---
+
+## 13. Acknowledgments
+
+This work has been supported by European Union's HORIZON-MSCA-2022-DN-JD
+programme under the Horizon Europe (HORIZON) Marie Skłodowska-Curie Actions,
+grant agreement 101120296 (TENORS).
