@@ -1,9 +1,9 @@
 # sPDLP: state-dependent stochastic restarts for PDLP
 
-This repository contains the code for the anonymous ICLR submission
-*"First passage time in geometric resetting of first-order methods in linear
-programming"*. It implements **sPDLP**, a stochastic restart rule for the
-primal-dual hybrid gradient (PDHG) method used in PDLP, and **snapping**, an
+Code and experiments for *First Passage Time in Geometric Resetting of
+First-Order Methods in Linear Programming*. The repository implements
+**sPDLP**, a stochastic restart rule for the primal-dual hybrid gradient
+(PDHG) method used in PDLP, and **snapping**, an
 extra restart destination that can leave the convex hull of the trajectory.
 
 The code is a fork of
