@@ -104,8 +104,10 @@ def main():
             groups.append("\n".join(rows))
     body = "\n\\midrule\n".join(groups)
     print(body)
-    # Put the rows between the marker lines of c4_communities.tex.
+    # Put the rows between the marker lines of c4_communities.tex, if present.
     tex = C4 / "c4_communities.tex"
+    if not tex.exists():
+        return
     begin, end = "%% BEGIN TABLE BODY", "%% END TABLE BODY"
     text = tex.read_text()
     head, rest = text.split(begin, 1)
